@@ -3,7 +3,9 @@
  * Build: produces
  *   dist/index.html                    app (single file, opens manual.html)
  *   dist/manual.html                   manual (4 languages)
- *   dist/altair8800-standalone.html    app + manual in one single HTML file
+ *   dist/altair8800-standalone.html    app + manual + workbooks in one single HTML file
+ *   standalone/altair-simulator.html   the same file, kept in the repository for offline use
+ *   dist/og-image.png, robots.txt, sitemap.xml   for https://altairsimulator.com
  *   dist/workbooks.html                five workbooks of exercises (4 languages)
  *   dist/manual-*.pdf, workbook-*.pdf  (made by tools/make_pdfs.py)
  */
@@ -62,6 +64,15 @@ const str = s => JSON.stringify(s).replace(/<\//g, '<\\/').replace(/<!--/g, '<\\
 const embed = (manual ? `A8.MANUAL_HTML=${str(manual)};` : '') + (workbooks ? `A8.WORKBOOKS_HTML=${str(workbooks)};` : '');
 const standalone = tpl.replace('/*__CSS__*/', () => css).replace('/*__JS__*/', () => js + '\n' + embed);
 fs.writeFileSync(path.join(dist, 'altair8800-standalone.html'), standalone);
+fs.mkdirSync(path.join(ROOT, 'standalone'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'standalone', 'altair-simulator.html'), standalone);
+
+// files for the public site
+const SITE = 'https://altairsimulator.com/';
+fs.copyFileSync(path.join(ROOT, 'docs', 'panel.png'), path.join(dist, 'og-image.png'));
+fs.writeFileSync(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
+fs.writeFileSync(path.join(dist, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  + ['', 'manual.html', 'workbooks.html'].map(u => `  <url><loc>${SITE}${u}</loc></url>`).join('\n') + '\n</urlset>\n');
 for (const f of ['index.html', 'manual.html', 'workbooks.html', 'altair8800-standalone.html']) {
   const p = path.join(dist, f); if (fs.existsSync(p)) console.log(f.padEnd(28), (fs.statSync(p).size / 1024).toFixed(0) + ' KB');
 }
