@@ -1,0 +1,101 @@
+{
+ "TREK": {
+  "inputs": [
+   "SRS",
+   "LRS",
+   "COM",
+   "SHE",
+   "800",
+   "HLP",
+   "NAV",
+   "3",
+   "0",
+   "2",
+   "PHA",
+   "300",
+   "TOR",
+   "1",
+   "NAV",
+   "1",
+   "1",
+   "LRS",
+   "XXX",
+   "FOR I=0 TO 63:Q(I)=0:NEXT I:S=27:Q(27)=1:V=0:H=900:E=2000:L=5:K=1",
+   "Q(28)=2:R(0)=28:E(0)=250:R(1)=-1:E(1)=0:R(2)=-1:E(2)=0:G(Q)=G(Q)+100",
+   "GOTO 5000",
+   "1",
+   "XXX",
+   "Q(31)=2:R(0)=31:E(0)=250:K=1:L=5:G(Q)=G(Q)+100",
+   "GOTO 4000",
+   "900",
+   "XXX",
+   "Q(31)=2:R(0)=31:E(0)=300:K=1:L=5:G(Q)=G(Q)+100",
+   "GOTO 4000",
+   "10",
+   "XXX",
+   "K=0:Q=0:S=0",
+   "GOTO 2000",
+   "5",
+   "1",
+   "XXX"
+  ],
+  "expect": [
+   "TREK 8800",
+   "STARDATE",
+   "LONG RANGE SCAN",
+   "COMPUTER RECORD",
+   "SHIELDS NOW AT 800",
+   "COMMANDS:",
+   "RESIGNED",
+   "RAIDER DESTROYED",
+   "UNIT HIT ON RAIDER",
+   "UNIT HIT ON THE ALTAIR",
+   "SHIELDS DOWN TO",
+   "GALACTIC BARRIER"
+  ]
+ },
+ "LUNAR": {
+  "expect": [
+   "LUNAR LANDING",
+   "TIME  HEIGHT",
+   "TOUCHDOWN AT",
+   "GOOD LANDING",
+   "TRY AGAIN"
+  ]
+ },
+ "WUMPUS": {
+  "expect": [
+   "HUNT THE WUMPUS",
+   "YOU ARE IN ROOM",
+   "TUNNELS LEAD TO",
+   "NUMBER OF ROOMS",
+   "PLAY AGAIN"
+  ]
+ },
+ "HAMURABI": {
+  "expect": [
+   "YEAR 1 ",
+   "YEAR 10 ",
+   "LAND COSTS",
+   "YOUR TEN YEARS ARE OVER",
+   "PLAY AGAIN"
+  ]
+ },
+ "BAGELS": {
+  "expect": [
+   "BAGELS",
+   "GUESS #",
+   "PLAY AGAIN",
+   "WON"
+  ]
+ },
+ "MATCHES": {
+  "expect": [
+   "23 MATCHES",
+   "HOW MANY DO YOU TAKE",
+   "I TAKE",
+   "WIN!",
+   "PLAY AGAIN"
+  ]
+ }
+}

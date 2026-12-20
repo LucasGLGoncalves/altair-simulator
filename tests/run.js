@@ -69,6 +69,13 @@ for (const t of [['manual_code_test.js'], ['manual_basic_test.js', 'pt'], ['manu
   ok(!/ERR|<<</.test(out), t.join(' '));
 }
 
+for (const t of ['games_test.js', 'workbook_test.js']) {
+  let out = '', good = true;
+  try { out = execFileSync('node', [path.join(__dirname, t)], { encoding: 'utf8', maxBuffer: 64e6 }); } catch (e) { good = false; out = (e.stdout || '') + (e.stderr || ''); }
+  ok(good && !/FAIL/.test(out), t);
+  if (!good || /FAIL/.test(out)) console.log(out.split('\n').filter(l => /FAIL/.test(l)).join('\n'));
+}
+
 const ct = process.env.CPU_TESTS;
 if (ct && fs.existsSync(ct)) {
   console.log('CPU exercisers');

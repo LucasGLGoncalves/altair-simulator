@@ -33,8 +33,14 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:   # optional donation links (see README); empty secrets are ignored
+          SUPPORT_PAYPAL: ${{ secrets.SUPPORT_PAYPAL }}
+          SUPPORT_PAYONEER: ${{ secrets.SUPPORT_PAYONEER }}
+          SUPPORT_PIX_KEY: ${{ secrets.SUPPORT_PIX_KEY }}
+          SUPPORT_PIX_NAME: ${{ secrets.SUPPORT_PIX_NAME }}
+          SUPPORT_PIX_CITY: ${{ secrets.SUPPORT_PIX_CITY }}
 
-      - name: Manual PDFs
+      - name: Manual and workbook PDFs
         run: CHROME= python tools/make_pdfs.py
 
       - uses: actions/upload-artifact@v4

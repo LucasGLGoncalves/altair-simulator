@@ -13,3 +13,16 @@ respective owners, used here only to identify the historical equipment being sim
 No manufacturer logos are reproduced; the name plate uses the project's own lettering.
 TINY BASIC 8800, MONITOR 8800, the tape loaders and the boot PROM are original works
 written for this project. Microsoft's Altair BASIC is not included.
+
+## Games
+
+All games are original code written for this simulator. They follow game ideas that circulated among early
+computer users: the 1971 Star Trek games (Mike Mayfield) for TREK 8800, Hunt the Wumpus (Gregory Yob, 1973),
+the Sumer Game (1964–68) for HAMURABI, the 1969 lunar-landing games, Bagels and 23 Matches, and John Conway’s
+Game of Life (1970). Kill the Bit is Dean McDaniel’s 1975 program. TREK 8800 is not affiliated with or
+endorsed by the owners of the Star Trek trademarks.
+
+## Donations
+
+The “Support the creator” dialog only shows links configured in `support.config.json` or in build-time
+environment variables; the Pix BR Code is generated locally following the Banco Central do Brasil specification.

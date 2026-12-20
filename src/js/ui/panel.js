@@ -208,8 +208,9 @@
     onHover(e) {
       if (this.hold) return;
       const s = this.hit(this.toBase(e));
-      this.cv.style.cursor = s ? 'grab' : '';
-      this.cv.title = s ? this.switchName(s) + (this.app.settings.switchMode === 'hold' ? ' — ' + this.app.t('sw.holdHint') : '') : '';
+      const instant = this.app.settings.switchMode === 'click';
+      this.cv.style.cursor = s ? (instant && s.kind !== 'power' ? 'pointer' : 'grab') : '';
+      this.cv.title = s ? this.switchName(s) + ' — ' + this.app.t(s.kind === 'power' && instant ? 'sw.powerHold' : instant ? 'sw.instant' : 'sw.holdHint') : '';
     }
     onDown(e) {
       if (e.button && e.button !== 0) return;
@@ -217,10 +218,16 @@
       if (!s) return;
       e.preventDefault();
       this.cv.setPointerCapture(e.pointerId);
-      if (this.app.settings.switchMode === 'click') { this.quickFlip(s, p); return; }
+      // safe switch off: instant switches (the power switch always needs click and hold)
+      if (this.app.settings.switchMode === 'click' && s.kind !== 'power') { this.quickPress(s, p); return; }
       this.hold = { sw: s, t0: performance.now(), cx: e.clientX, cy: e.clientY, open: false, pid: e.pointerId };
       this.holdTimer = setTimeout(() => this.openPopup(), this.app.settings.holdMs || 260);
       A8.Sound.play('touch');
+    }
+    quickPress(s, p) {
+      if (s.kind === 'toggle') { this.setPos(s, this.switchPos(s) === 'up' ? 'down' : 'up'); return; }
+      const pos = p.y < s.y || s.kind === 'momUp' ? 'up' : 'down';
+      this.setPos(s, pos); this.quick = s;          // a momentary switch springs back when released
     }
     quickFlip(s, p) {
       if (s.kind === 'toggle' || s.kind === 'power') this.setPos(s, this.switchPos(s) === 'up' ? 'down' : 'up');
@@ -236,6 +243,7 @@
     }
     onUp(e, cancel) {
       clearTimeout(this.holdTimer);
+      if (this.quick) { this.setPos(this.quick, 'center'); this.quick = null; return; }
       if (!this.hold) return;
       const s = this.hold.sw;
       if (this.hold.open && (s.kind === 'mom3' || s.kind === 'momUp') && this.mom[s.id] && this.mom[s.id] !== 'center') { this.setPos(s, 'center'); }

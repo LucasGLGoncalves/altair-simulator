@@ -25,6 +25,9 @@
   };
   const LAYOUT_ORDER = ['1', '2h', '2v', '3l', '3t', '4'];
   const DEFAULT_PANES = { '1': ['panel'], '2h': ['panel', 'adm3a'], '2v': ['panel', 'adm3a'], '3l': ['panel', 'adm3a', 'tape'], '3t': ['panel', 'adm3a', 'printer'], '4': ['panel', 'adm3a', 'tape', 'printer'] };
+  const GITHUB = 'https://github.com/LucasGLGoncalves/';
+  const WORKBOOKS = ['panel', 'machine', 'asm', 'basic', 'tape'];
+  const WB_ICON = { panel: '\u25CF', machine: '01', asm: 'MOV', basic: '10', tape: '\u2237' };
   const DEVICES = ['panel', 'adm3a', 'asr33', 'ksr33', 'tape', 'printer', 'cassette', 'disk', 'vdm1', 'comter2', 'debug', 'asm'];
 
   const DEFAULTS = {
@@ -139,6 +142,9 @@
         h('span', { id: 'equip' }, 'ALTAIR 8800'),
         h('span', { id: 'equipSub' }),
         h('span', { class: 'spacer' }),
+        h('button', { id: 'safeBtn', class: 'tb-btn safe', onclick: () => this.toggleSafe() },
+          h('span', { class: 'safe-lbl' }, 'SAFE', h('span', { class: 'safe-lbl2' }, ' SWITCH')), h('span', { class: 'safe-sw' }, h('i')), h('span', { class: 'safe-st' })),
+        h('button', { id: 'supBtn', class: 'tb-btn support', onclick: () => this.showSupport() }, h('span', { class: 'heart' }, '\u2665'), h('span', { class: 'sup-lbl' })),
         h('button', { id: 'helpBtn', class: 'tb-btn help', 'aria-label': '?', onclick: () => this.openManual() }, '?'));
       this.ws = h('main', { id: 'workspace' });
       this.menu = h('aside', { id: 'sidemenu', 'aria-hidden': 'true' });
@@ -155,7 +161,18 @@
       const s = this.settings, m = this.m;
       $('#equipSub').textContent = `${m.power ? '' : this.t('top.off') + ' · '}${s.ramKB} KB · ${s.clockMHz ? s.clockMHz + ' MHz' : 'MAX'}`;
       $('#helpBtn').title = this.t('top.manual');
+      const safe = s.switchMode !== 'click', sb = $('#safeBtn');
+      sb.classList.toggle('on', safe); sb.setAttribute('aria-pressed', String(safe));
+      sb.dataset.tip = this.t('safe.tip'); sb.setAttribute('aria-label', 'Safe switch: ' + (safe ? this.t('top.on') : this.t('top.off2')));
+      sb.querySelector('.safe-st').textContent = safe ? this.t('top.on') : this.t('top.off2');
+      $('#supBtn .sup-lbl').textContent = this.t('top.support'); $('#supBtn').setAttribute('aria-label', this.t('top.support'));
       $('#menuBtn').title = this.t('top.menu');
+    }
+    toggleSafe() {
+      const safe = this.settings.switchMode !== 'click';
+      this.settings.switchMode = safe ? 'click' : 'hold'; this.saveSoon(); this.updateTop();
+      if (document.body.classList.contains('menu-open')) this.renderMenu();
+      A8.Sound.play('click'); this.toast(this.t(safe ? 'safe.off' : 'safe.on'));
     }
     toggleMenu() { document.body.classList.contains('menu-open') ? this.closeMenu() : this.openMenu(); }
     openMenu() { this.renderMenu(); document.body.classList.add('menu-open'); this.menu.setAttribute('aria-hidden', 'false'); }
@@ -305,6 +322,16 @@
       // software library
       const lib = h('div', { class: 'lib' });
       const progs = ['killbit', 'add2', 'counter', 'echo', 'hello', 'memtest', 'vdmdemo', 'prndemo'];
+      const games = A8.GAMES || [];
+      lib.append(h('h5', { class: 'games-h' }, t('lib.games')));
+      for (const [where, key] of [['panel', 'lib.gPanel'], ['basic', 'lib.gTerm'], ['vdm', 'lib.gVdm']]) {
+        lib.append(h('h6', {}, t(key)));
+        for (const g of games.filter(x => x.where === where)) {
+          const name = where === 'basic' ? g.id + '.BAS' : A8.SOFTWARE[g.id].name;
+          const extra = where === 'basic' ? btn(t('lib.view'), () => this.showText(g.id + '.BAS', A8.BASIC_PROGRAMS[g.id])) : btn(t('lib.listing'), () => this.showListing(g.id));
+          lib.append(h('div', { class: 'litem game' }, h('b', {}, name), h('small', {}, t('game.' + g.id)), h('div', { class: 'lbtns' }, btn(t('lib.play'), () => this.playGame(g), 'play'), extra)));
+        }
+      }
       lib.append(h('h5', {}, t('lib.system')));
       lib.append(this.libItem('basic', true));
       lib.append(this.libItem('monitor', true));
@@ -314,7 +341,8 @@
       for (const v of ['2sioB', '2sioA', 'sio', 'acr']) lib.append(h('div', { class: 'litem' }, h('b', {}, t('lib.loader') + ' · ' + t('lib.ld.' + v)),
         h('div', { class: 'lbtns' }, btn(t('lib.octal'), () => this.showLoader(v)), btn(t('lib.depositIt'), () => this.depositLoader(v)))));
       lib.append(h('h5', {}, t('lib.basicProgs')));
-      for (const name of Object.keys(A8.BASIC_PROGRAMS)) lib.append(h('div', { class: 'litem' }, h('b', {}, name + '.BAS'), h('small', {}, t('basprog.' + name)),
+      const gameIds = new Set(games.map(g => g.id));
+      for (const name of Object.keys(A8.BASIC_PROGRAMS).filter(n => !gameIds.has(n))) lib.append(h('div', { class: 'litem' }, h('b', {}, name + '.BAS'), h('small', {}, t('basprog.' + name)),
         h('div', { class: 'lbtns' }, btn(t('lib.type'), () => this.typeBasic(name)), btn(t('lib.textTape'), () => { this.dev.asr33.loadReader(A8.Software.textTape(A8.BASIC_PROGRAMS[name], name + '.BAS')); this.toast(t('msg.tapeMounted')); }), btn(t('lib.view'), () => this.showText(name + '.BAS', A8.BASIC_PROGRAMS[name])))));
 
       // media
@@ -336,6 +364,8 @@
         h('div', { class: 'mbtns' }, btn(t('cfg.reset'), () => { if (confirm(t('cfg.resetConfirm'))) { try { localStorage.removeItem('altair8800.settings'); localStorage.removeItem('altair8800.state'); } catch (e) { } location.reload(); } }, 'danger'))
       ];
 
+      const wbs = h('div', { class: 'wbs' });
+      for (const id of WORKBOOKS) wbs.append(h('button', { class: 'mbtn wb', onclick: () => this.openWorkbook(id) }, h('span', { class: 'wbi' }, WB_ICON[id]), t('wb.' + id)));
       const langs = h('div', { class: 'langs' });
       for (const [code, name] of [['pt', 'Português (BR)'], ['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français']]) {
         langs.append(h('button', { class: 'langb' + (s.lang === code ? ' on' : ''), onclick: () => { s.lang = code; this.saveSoon(); this.rerender(); } }, name));
@@ -350,8 +380,10 @@
         sec('machine', t('menu.machine'), ...machine),
         sec('bus', t('menu.bus'), ...bus),
         sec('prefs', t('menu.prefs'), ...prefs),
+        h('div', { class: 'mstamp' }, t('menu.workbooks')), wbs, h('p', { class: 'mhint' }, t('menu.workbooksHint')),
         h('div', { class: 'mstamp' }, t('menu.language')), langs,
-        h('div', { class: 'mfoot' }, h('button', { class: 'mbtn', onclick: () => this.openManual() }, t('top.manual')), h('button', { class: 'mbtn', onclick: () => this.showAbout() }, t('menu.about')))
+        h('div', { class: 'mfoot' }, h('button', { class: 'mbtn', onclick: () => this.openManual() }, t('top.manual')), h('button', { class: 'mbtn', onclick: () => this.showAbout() }, t('menu.about'))),
+        h('div', { class: 'mcredit' }, h('span', {}, t('menu.credit')), h('a', { href: GITHUB, target: '_blank', rel: 'noopener' }, t('menu.github')))
       );
     }
     layoutIcon(id) {
@@ -379,13 +411,13 @@
       }
       return h('div', { class: 'litem' }, h('b', {}, sw.name), h('small', {}, `${t('prog.' + id)} · ${size} B @ ${org}h`), h('div', { class: 'lbtns' }, ...btns));
     }
-    loadProgram(id) {
+    loadProgram(id, quiet) {
       const t = this.t, m = this.m;
       if (!m.power) { this.toast(t('msg.powerOff')); return; }
       const r = A8.Software.build(id);
       for (const s of r.segments) m.loadBytes(s.addr, s.data);
       m.stop(); m.cpu.pc = r.start; m.cpu.halted = false; m.showFetch();
-      this.toast(t('msg.loaded', A8.SOFTWARE[id].name, A8.Asm.hex4(r.start)));
+      if (!quiet) this.toast(t('msg.loaded', A8.SOFTWARE[id].name, A8.Asm.hex4(r.start)));
       this.closeMenu();
     }
     depositLoader(v) {
@@ -614,6 +646,67 @@
       this.openModal(t('v.printouts'), list);
     }
     showTeletypePaper(tty) { this.showPrintout({ lines: tty.lines.slice(), time: new Date() }, { roll: true, cols: 72 }); }
+
+    // ------------------------------------------------------------ games
+    showDevice(dev) {
+      const s = this.settings, panes = s.panes[s.layout] || DEFAULT_PANES[s.layout];
+      if (panes.includes(dev)) return;
+      if (s.layout === '1') { s.panes['2v'] = ['panel', dev]; this.setLayout('2v'); }
+      else { const i = panes.length - 1; panes[i] = dev; this.replacePane(i, dev); }
+      this.saveSoon(); this.renderMenu();
+    }
+    async playGame(g) {
+      const t = this.t, m = this.m;
+      if (g.where === 'vdm' && !this.settings.boards.vdm1) { this.toast(t('msg.vdmOff')); return; }
+      if (!m.power) { m.powerOn(); this.onPower(); }
+      const name = g.where === 'basic' ? g.id + '.BAS' : A8.SOFTWARE[g.id].name;
+      this.toast(t('msg.playing', name)); this.closeMenu();
+      if (g.where === 'basic') {
+        const dev = this.dev[this.settings.ports['2sioA']];
+        if (!dev) { this.toast(t('msg.noConsole')); return; }
+        this.showDevice(this.settings.ports['2sioA']);
+        this.loadProgram('basic', true); m.run();
+        await new Promise(r => setTimeout(r, 350));
+        this.typeInto(dev, 'NEW\r' + A8.BASIC_PROGRAMS[g.id] + '\rRUN\r');
+      } else {
+        this.showDevice(g.where === 'vdm' ? 'vdm1' : 'panel');
+        this.loadProgram(g.id, true); m.run();
+      }
+      this.updateTop(); this.redrawAll();
+    }
+
+    // ------------------------------------------------------------ support the creator
+    showSupport() {
+      const t = this.t, cfg = A8.SUPPORT || {}, box = h('div', { class: 'support' });
+      box.append(h('p', {}, t('sup.intro')));
+      const link = (url, label, cls) => h('a', { class: 'mbtn wide pay ' + cls, href: url, target: '_blank', rel: 'noopener' }, label);
+      let any = false;
+      if (cfg.paypal) { any = true; box.append(link(cfg.paypal, t('sup.paypal'), 'paypal')); }
+      if (cfg.payoneer) { any = true; box.append(link(cfg.payoneer, t('sup.payoneer'), 'payoneer')); }
+      if (cfg.pix && cfg.pix.key) {
+        any = true;
+        const code = A8.QR.pixPayload(cfg.pix);
+        const qr = A8.QR.toCanvas(A8.QR.encode(code, 'M'), 4); qr.className = 'pix-qr'; qr.setAttribute('role', 'img'); qr.setAttribute('aria-label', 'QR code Pix');
+        const ta = h('textarea', { class: 'pix-code', readonly: 'readonly', rows: '3' }); ta.value = code;
+        const copy = h('button', { class: 'mbtn', onclick: async () => {
+          try { await navigator.clipboard.writeText(code); this.toast(t('sup.copied')); } catch (e) { ta.select(); try { document.execCommand('copy'); this.toast(t('sup.copied')); } catch (e2) { this.toast(t('sup.copyFail')); } }
+        } }, t('sup.copy'));
+        box.append(h('div', { class: 'pix' }, h('h5', {}, t('sup.pix')), h('div', { class: 'pix-row' }, qr, h('div', { class: 'pix-side' }, h('p', {}, t('sup.pixHelp')), ta, copy, h('small', {}, t('sup.key') + ': ' + cfg.pix.key)))));
+      }
+      if (!any) box.append(h('p', { class: 'note' }, t('sup.none')));
+      box.append(h('p', { class: 'sup-foot' }, h('b', {}, t('sup.thanks')), ' ', h('a', { href: cfg.github || GITHUB, target: '_blank', rel: 'noopener' }, t('sup.github'))));
+      this.openModal(t('sup.title'), box);
+    }
+
+    // ------------------------------------------------------------ workbooks
+    openWorkbook(id) {
+      const lang = this.settings.lang;
+      let url;
+      if (A8.WORKBOOKS_HTML) url = URL.createObjectURL(new Blob([A8.WORKBOOKS_HTML], { type: 'text/html' })) + '#' + lang + '-' + id;
+      else url = 'workbooks.html#' + lang + '-' + id;
+      const w = window.open(url, '_blank');
+      if (!w) this.toast(this.t('msg.popup'));
+    }
 
     // ------------------------------------------------------------ manual
     openManual() {

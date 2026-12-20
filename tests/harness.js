@@ -30,12 +30,12 @@ function assembleFile(file) {
 }
 
 // run until the terminal has been idle (waiting for input) or a cycle budget is used
-function runUntilIdle(m, term, maxCycles = 50e6) {
+function runUntilIdle(m, term, maxCycles = 50e6, idle = 30) {
   const start = m.cpu.cycles;
   let lastLen = -1, stable = 0;
   while (m.cpu.cycles - start < maxCycles) {
     for (let i = 0; i < 20000; i++) m.cpu.step();
-    if (term.keys.length === 0 && term.out.length === lastLen) { if (++stable > 30) break; } else stable = 0;
+    if (term.keys.length === 0 && term.out.length === lastLen) { if (++stable > idle) break; } else stable = 0;
     lastLen = term.out.length;
   }
 }
