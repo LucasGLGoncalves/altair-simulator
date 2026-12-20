@@ -1,0 +1,452 @@
+<h1 id="intro">Wie man dieses Handbuch benutzt</h1>
+<p>Dieses Handbuch gehört zum Simulator des MITS Altair 8800 und ist dafür gedacht, der Reihe nach gelesen zu werden, wie die guten Einführungsbücher zur Mikrocomputertechnik der Siebziger- und Achtzigerjahre. Jedes Kapitel baut auf dem vorigen auf: Zuerst lernen Sie, die Maschine einzuschalten und über die Schalter und Lampen der Frontplatte mit ihr zu sprechen; dann sehen Sie, wie Informationen auf Lochstreifen und Kassetten reisen; danach lernen Sie jedes Peripheriegerät kennen; und erst dann tauchen Sie in Maschinensprache, 8080-Assembler und BASIC ein.</p>
+<p>Programmierkenntnisse sind nicht nötig. Alles Notwendige wird erklärt, sobald es zum ersten Mal vorkommt. Die Beispiele wurden im Simulator selbst getestet, und Sie können sie an der Frontplatte, am Terminal oder im Assembler-Werkzeug eingeben, je nachdem, was das Kapitel vorschlägt.</p>
+<div class="tip">Lassen Sie den Simulator beim Lesen in einem anderen Fenster offen. Die beste Art, einen Altair bedienen zu lernen, ist, einen Altair zu bedienen: Jedes Mal, wenn der Text sagt „stellen Sie die Schalter auf …“, tun Sie es wirklich.</div>
+<p>Im Text erscheinen <b>Oktalzahlen</b> in Dreiergruppen (zum Beispiel <code>072 200 000</code>), <b>Hexadezimalzahlen</b> enden auf <code>h</code> (<code>3Ah</code>) und Dezimalzahlen haben keine Kennzeichnung. Warum so viel oktal gearbeitet wird, klärt sich im Kapitel über die Frontplatte.</p>
+
+<h1 id="sim">Der Simulator</h1>
+<p>Beim Öffnen des Simulators sehen Sie den Altair 8800 von vorn, so wie er auf dem Tisch stand: das blaue Gehäuse, die dunkle Front mit den roten Lampen, die metallenen Kippschalter und das Namensschild. Darüber liegt eine schmale Leiste mit drei Elementen: der Menüknopf (die drei Striche), der Name des Geräts mit einer Kurzübersicht der Konfiguration (Speicher und Takt) und rechts der Knopf <kbd>?</kbd>, der dieses Handbuch in einem neuen Tab öffnet.</p>
+<h2 id="sim-switches">Schalter bedienen</h2>
+<p>Beim echten Altair konnte ein versehentlich umgelegter Schalter Stunden Arbeit vernichten. Deshalb ändert der Simulator keinen Schalter auf einen einfachen Klick. Um einen Schalter zu bedienen, <b>klicken und halten</b> Sie ihn. Ein kleiner gelber Ring schließt sich um den Schalter, und dann erscheint eine vergrößerte Anzeige mit dem Hebel und seinen möglichen Stellungen: oben, Mitte und unten. Ohne die Maustaste (oder auf einem Touchscreen den Finger) loszulassen, <b>ziehen</b> Sie in die gewünschte Stellung und lassen los.</p>
+<p>Die Adress- und Datenschalter (A15 bis A0) und der Netzschalter haben zwei Stellungen und bleiben, wo Sie sie lassen. Die Befehlsschalter (STOP/RUN, EXAMINE, DEPOSIT usw.) sind wie beim Original federnd: Sie drücken sie nach oben oder unten, die Aktion geschieht, und beim Loslassen kehren sie von selbst in die Mitte zurück. Wenn Sie geübt sind, können Sie im Menü <i>Maschine</i> auf „einfachen Klick“ umschalten.</p>
+<h2 id="sim-readout">Die Anzeigeleiste</h2>
+<p>Direkt unter der Frontplatte liegt eine dunkle Leiste, die übersetzt, was die Lampen zeigen: Adresse und Daten des Busses oktal und hexadezimal, die leuchtenden Statusleitungen und, wenn die CPU am Anfang eines Befehls steht, dessen Namen. Sie gab es am Altair nicht; sie ist eine Lernhilfe, die sich im Menü abschalten lässt.</p>
+<h2 id="sim-layout">Aufteilungen und Felder</h2>
+<p>Im Seitenmenü teilt der Abschnitt <i>Bildschirmaufteilung</i> das Fenster in ein, zwei, drei oder vier Felder. Jedes Feld hat oben eine Liste, in der man wählt, was es zeigt: den Altair selbst, das Videoterminal ADM-3A, die Fernschreiber ASR-33 und KSR-33, den Lochstreifenleser und -stanzer, den Drucker Altair 110, den Kassettenrekorder, die Diskettenlaufwerke, die Videokarte VDM-1, das Terminal Comter II und zwei moderne Lernwerkzeuge, Debugger und Assembler. Sehr praktisch ist die Frontplatte links und das Terminal rechts.</p>
+<h2 id="sim-menu">Das Seitenmenü</h2>
+<p>Das Menü fasst in aufklappbaren Abschnitten alles zum Gerät zusammen: die <i>Programmbibliothek</i> (BASIC, Monitor, Lader, Spiele und Vorführungen), <i>Lochstreifen, Kassetten, Disketten und Ausdrucke</i>, die Optionen der <i>Maschine</i> (Speicher, CPU-Takt, Verhalten von SINGLE STEP, Zufallsspeicher beim Einschalten, vollständigen Zustand sichern und laden), den <i>S-100-Bus</i> (welche Karten gesteckt sind und welches Gerät an welchem seriellen Port hängt), die <i>Einstellungen</i> und die Wahl der <i>Sprache</i>.</p>
+<h2 id="sim-files">Dateien und Zustand</h2>
+<p>Lochstreifen werden als Binärdateien gespeichert (jede Sprosse wird ein Byte), Kassetten als <code>.cas</code> und Disketten als <code>.dsk</code>-Abbilder im MITS-Format. Der Drucker erzeugt PDF mit Endlospapier samt Randlochung. Unter <i>Maschine</i> können Sie den gesamten Zustand (Speicher, CPU und Peripherie) in eine Datei sichern und später wiederherstellen oder den Speicher beim Neuladen der Seite behalten lassen.</p>
+
+<h1 id="altair">Der Altair 8800</h1>
+<h2 id="altair-history">Ein wenig Geschichte</h2>
+<p>Im Januar 1975 zeigte das Titelblatt der Zeitschrift Popular Electronics einen blauen Kasten voller Lampen und Schalter: den Altair 8800 von MITS, einer kleinen Firma aus Albuquerque in New Mexico. Als Bausatz für etwa vierhundert Dollar verkauft, war er der erste Mikrocomputer, der in großer Zahl in die Hände von Bastlern gelangte. Er hatte weder Tastatur noch Bildschirm und kam ab Werk mit nur 256 Bytes Speicher. Um ihn zu programmieren, musste man jedes Byte binär an den Schaltern einstellen und in den Speicher ablegen.</p>
+<p>Trotzdem löste der Altair eine Revolution aus. Clubs wie der Homebrew Computer Club entstanden um ihn; zwei junge Männer namens Bill Gates und Paul Allen schrieben einen BASIC-Interpreter für ihn und gründeten Microsoft; und der Erweiterungsbus der Maschine, später S-100 genannt, wurde zum Industriestandard. Mit Speicherkarten, seriellen Schnittstellen und Peripherie wurde aus dem Lampenkasten ein vollständiger Arbeitsplatz mit Terminal, Drucker und Disketten.</p>
+<h2 id="altair-arch">Der Aufbau</h2>
+<p>Das Herz des Altair ist der Mikroprozessor Intel 8080 mit 2 MHz. Er arbeitet mit 8-Bit-Wörtern (einem Byte) und erreicht den Speicher über eine 16-Bit-Adresse, was bis zu 65 536 Speicherstellen erlaubt, die berühmten 64 KB. Neben dem Speicher spricht der 8080 mit bis zu 256 <b>Ein-/Ausgabeports</b>, jeder mit einer Nummer von 0 bis 255; über sie redet die CPU mit Terminal, Drucker, Kassette und Disketten.</p>
+<p>Alle Karten des Altair, auch die CPU selbst, stecken in einem gemeinsamen Bus mit 100 Leitungen. Jede Karte „hört“ auf die Adressen und Ports, die sie betreffen. Die Frontplatte ist direkt mit diesem Bus verbunden: Ihre Lampen zeigen in jedem Augenblick die Adresse, die die CPU benutzt, die Daten, die vorbeikommen, und die Art der laufenden Operation. Wer die Frontplatte versteht, versteht also den Computer selbst.</p>
+<p>Der Simulator bildet eine Maschine mit 64 KB RAM (im Menü einstellbar) nach, mit der seriellen Doppelkarte 88-2SIO, der einfachen seriellen Karte 88-SIO, dem Kassetteninterface 88-ACR, dem Druckercontroller 88-LPC, dem Diskettencontroller 88-DCDD (oder der Minidiskette 88-MDS), der Videokarte VDM-1 und einem Boot-PROM auf einer 88-PMC-Karte.</p>
+
+<h1 id="panel">Bedienung der Frontplatte</h1>
+<h2 id="panel-leds">Die Lampen</h2>
+<p>Die obere linke Reihe zeigt den <b>Status</b> der CPU. In jedem Maschinenzyklus legt der 8080 ein Statuswort auf den Bus, das sagt, was er gerade tut, und die Frontplatte zeigt es an:</p>
+<table>
+<tr><th>Lampe</th><th>Bedeutung</th></tr>
+<tr><td>INTE</td><td>Interrupts sind freigegeben (Befehl EI).</td></tr>
+<tr><td>PROT</td><td>Der Speicher an der angezeigten Adresse ist schreibgeschützt.</td></tr>
+<tr><td>MEMR</td><td>Die CPU liest aus dem Speicher.</td></tr>
+<tr><td>INP</td><td>Die CPU liest von einem Eingabeport (Befehl IN).</td></tr>
+<tr><td>M1</td><td>Erster Zyklus eines Befehls: Die CPU holt einen Operationscode.</td></tr>
+<tr><td>OUT</td><td>Die CPU schreibt auf einen Ausgabeport (Befehl OUT).</td></tr>
+<tr><td>HLTA</td><td>Die CPU hat HLT ausgeführt und wartet angehalten.</td></tr>
+<tr><td>STACK</td><td>Die Adresse auf dem Bus kommt vom Stapelzeiger.</td></tr>
+<tr><td>WO</td><td>Leuchtet beim Lesen, erlischt, wenn die CPU schreibt (das Signal ist aktiv low).</td></tr>
+<tr><td>INT</td><td>Die CPU bestätigt eine Interrupt-Anforderung.</td></tr>
+<tr><td>WAIT</td><td>Die CPU wird von der Frontplatte im Wartezustand gehalten.</td></tr>
+<tr><td>HLDA</td><td>Die CPU hat den Bus an ein anderes Gerät abgegeben (direkter Speicherzugriff).</td></tr>
+</table>
+<p>Die acht Lampen D7 bis D0 zeigen die <b>Daten</b> auf dem Bus, die sechzehn Lampen A15 bis A0 die <b>Adresse</b>. Läuft die Maschine, flackern die Lampen zu schnell für das Auge; man sieht ein Leuchten proportional zur Zeit, in der jede Leitung aktiv ist. Genau dieser Effekt macht das Spiel Kill the Bit möglich.</p>
+<h2 id="panel-switches">Die Schalter</h2>
+<p>Mit den sechzehn Schaltern der mittleren Reihe gibt man <b>Adressen</b> (alle sechzehn) und <b>Daten</b> (die acht rechten, A7 bis A0) ein. Oben bedeutet 1, unten 0. Die acht linken, A15 bis A8, sind zugleich die <b>Sense-Schalter</b>: Ein Programm kann sie jederzeit mit dem Befehl <code>IN 377</code> (Port FFh) lesen.</p>
+<p>In der unteren Reihe liegen der Netzschalter und die Befehlsschalter:</p>
+<table>
+<tr><th>Schalter</th><th>Nach oben</th><th>Nach unten</th></tr>
+<tr><td>OFF / ON</td><td>aus</td><td>ein</td></tr>
+<tr><td>STOP / RUN</td><td>hält die CPU an (WAIT leuchtet)</td><td>lässt die CPU laufen</td></tr>
+<tr><td>SINGLE STEP</td><td>ein Schritt weiter</td><td>—</td></tr>
+<tr><td>EXAMINE / EXAMINE NEXT</td><td>zeigt den Inhalt der eingestellten Adresse</td><td>zeigt die nächste Adresse</td></tr>
+<tr><td>DEPOSIT / DEPOSIT NEXT</td><td>schreibt die Schalter A7–A0 an die angezeigte Adresse</td><td>geht eine Adresse weiter und schreibt</td></tr>
+<tr><td>RESET / CLR</td><td>setzt den Befehlszähler auf null (PC = 0)</td><td>schickt das Löschsignal an die E/A-Karten</td></tr>
+<tr><td>PROTECT / UNPROTECT</td><td>schützt den angezeigten Speicherblock</td><td>hebt den Schutz auf</td></tr>
+<tr><td>AUX / AUX</td><td colspan="2">reserviert; beim ursprünglichen Altair 8800 ohne Funktion</td></tr>
+</table>
+<p>EXAMINE, DEPOSIT und PROTECT wirken nur bei angehaltener Maschine (WAIT leuchtet). RESET wirkt auch im Lauf: Das Programm beginnt wieder bei Adresse null.</p>
+<h2 id="panel-binary">Binär und oktal</h2>
+<p>Jeder Schalter und jede Lampe steht für ein <b>Bit</b>, eine Binärziffer. Acht Bits bilden ein Byte, das Zahlen von 0 bis 255 darstellen kann. Acht Lampen auf einmal zu lesen ist schwer, deshalb gruppierten Altair-Programmierer die Bits in Dreiergruppen, von rechts nach links. Jede Dreiergruppe hat einen Wert von 0 bis 7, eine <b>Oktalziffer</b>. Achten Sie auf die weißen Linien unter den Schaltern: Sie zeichnen genau diese Gruppen.</p>
+<table>
+<tr><th>Bits</th><th>000</th><th>001</th><th>010</th><th>011</th><th>100</th><th>101</th><th>110</th><th>111</th></tr>
+<tr><td>Oktal</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+</table>
+<p>Ein Byte zerfällt also in 2 + 3 + 3 Bits. Das Byte <code>00 111 010</code> liest man „0, 7, 2“, also oktal <code>072</code>, das ist dezimal 58 und hexadezimal 3Ah. Eine 16-Bit-Adresse liest man als zwei getrennte Bytes: <code>000 200</code> bedeutet hohes Byte 000 und niedriges Byte 200 (oktal), die Adresse 0080h. Diese „geteilte Oktalschreibweise“ benutzten die MITS-Handbücher, und sie zeigt auch der Simulator in der Anzeigeleiste.</p>
+<p>Der 8080 wurde mit Blick auf oktal entworfen: Die meisten Operationscodes zerfallen natürlich in Felder von 2, 3 und 3 Bits. Jeder <code>MOV</code>-Befehl hat zum Beispiel oktal die Form <code>1 ddd sss</code>, wobei <code>ddd</code> das Zielregister und <code>sss</code> das Quellregister ist. Mit etwas Übung liest man ganze Programme direkt von den Lampen ab.</p>
+<h2 id="panel-first">Das erste Programm: zwei Zahlen addieren</h2>
+<p>Lassen wir den Altair zwei Zahlen addieren, wie es die neuen Besitzer 1975 taten. Das Programm liest eine Zahl aus dem Speicher, liest eine zweite, addiert sie und speichert das Ergebnis. Hier das Listing; die erste Spalte ist die Adresse, dann folgen die Bytes oktal und rechts das Programm in Assemblersprache, die die nächsten Kapitel erklären:</p>
+{{LISTING:add2}}
+<ol class="steps">
+<li>Einschalten: Schalter OFF/ON nach unten. STOP nach oben, damit die CPU sicher steht (WAIT leuchtet).</li>
+<li>Alle Adressschalter nach unten (000 000) und EXAMINE. Die Adresslampen erlöschen: Sie sind bei Adresse null.</li>
+<li>Stellen Sie das erste Byte, <code>072</code>, an A7–A0 ein: binär <code>00 111 010</code>, also A5, A4, A3 und A1 nach oben. DEPOSIT. Die Datenlampen zeigen nun 072.</li>
+<li>Stellen Sie das nächste Byte ein, <code>200</code> (<code>10 000 000</code>, nur A7 oben), und betätigen Sie DEPOSIT NEXT. Die Adresse springt auf 000 001, und das Byte wird dort abgelegt.</li>
+<li>Weiter mit DEPOSIT NEXT für jedes Byte des Listings: 000, 107, 072, 201, 000, 200, 062, 202, 000, 303, 000, 000.</li>
+<li>Jetzt die zu addierenden Zahlen. Adresse 000 200 einstellen (nur A7 oben) und EXAMINE. 005 an den Datenschaltern und DEPOSIT; 003 und DEPOSIT NEXT.</li>
+<li>Zurück zu Adresse null: alle Schalter unten, EXAMINE. RUN betätigen. Die Lampen flackern: Das Programm läuft pausenlos.</li>
+<li>STOP betätigen. Adresse 000 202 einstellen und EXAMINE. Die Datenlampen zeigen <code>010</code>: acht, die Summe von 5 und 3.</li>
+</ol>
+<div class="tip">Kontrollieren Sie vor dem Start die Eingabe: mit EXAMINE zurück zu Adresse null und wiederholt EXAMINE NEXT, dabei die Datenlampen mit dem Listing vergleichen. Ein Byte zu korrigieren ist einfach: Während es angezeigt wird, den richtigen Wert einstellen und DEPOSIT.</div>
+<h2 id="panel-step">Einzelschritt</h2>
+<p>Bei angehaltener Maschine lässt der Schalter SINGLE STEP die CPU einen einzelnen Schritt machen. Beim echten Altair ist dieser Schritt ein <b>Maschinenzyklus</b>, kein ganzer Befehl: <code>LDA 0080H</code> etwa braucht vier Zyklen (Code holen, zwei Adressbytes und Daten lesen). Beobachten Sie bei jedem Schritt die Statuslampen: im ersten Zyklus leuchten M1, MEMR und WO; in den folgenden nur MEMR und WO; beim Schreiben erlöschen MEMR und WO; bei einem Stapelzugriff leuchtet STACK. Eine bessere Lektion über das Innenleben eines Mikroprozessors gibt es nicht. Wer lieber einen ganzen Befehl pro Schritt ausführen will, stellt dies unter <i>Maschine</i> ein.</p>
+<h2 id="panel-protect">Speicherschutz</h2>
+<p>Die MITS-Speicherkarten konnten Blöcke gegen Schreiben schützen, damit ein fehlerhaftes Programm kein anderes zerstört. Bei angehaltener Maschine eine beliebige Adresse im Block anzeigen und PROTECT betätigen: Die Lampe PROT leuchtet. Im Simulator ist jeder Block 1 KB groß. Schreibversuche in einen geschützten Block werden einfach ignoriert. UNPROTECT hebt den Schutz auf, Ausschalten ebenso.</p>
+<h2 id="panel-killbit">Kill the Bit</h2>
+<p>Kill the Bit, 1975 von Dean McDaniel geschrieben, ist wohl das bekannteste Altair-Spiel. Ein leuchtendes Bit läuft über die Adresslampen A15–A8. Man muss es „töten“, indem man im genau richtigen Augenblick den passenden Sense-Schalter umlegt. Wer daneben liegt, bekommt ein neues Licht dazu.</p>
+{{LISTING:killbit}}
+<p>Geben Sie die 24 Bytes ab Adresse null ein (oder <i>Bibliothek → KILL THE BIT → In den Speicher laden</i>), dann RESET und RUN. Beachten Sie den Trick: <code>LDAX D</code> liest den Speicher an der Adresse im Registerpaar DE, und Register D ist genau das Lampenmuster. Weil das sehr oft pro Sekunde geschieht, leuchten die hohen Adresslampen im Muster von D.</p>
+
+<h1 id="tape">Lochstreifen</h1>
+<p>Vor den Disketten war der Lochstreifen das übliche Speichermedium für Programme: ein Papierstreifen, einen Zoll (2,54 cm) breit, mit Löchern. Jede Querreihe von Löchern, eine <b>Sprosse</b>, enthält ein Byte. Altair BASIC wurde so ausgeliefert, und der Fernschreiber ASR-33 hatte Leser und Stanzer eingebaut. (Lochkarten sind etwas anderes: Kartonrechtecke für Großrechner. Beim Altair war das Medium der Streifen.)</p>
+<h2 id="tape-anatomy">Aufbau des Streifens</h2>
+<p>Jede Sprosse hat neun Positionen. Acht sind die Datenkanäle, einer pro Bit, die neunte, kleinere und immer gelochte ist das <b>Transportloch</b>: Ein Zahnrad zieht den Streifen daran weiter. Das Transportloch liegt zwischen dem dritten und vierten Kanal, sodass man erkennt, wie herum der Streifen liegt. Die Reihenfolge, von der Kante nahe dem Transportloch aus:</p>
+<figure class="tape"><div class="tapebits">Kanal 1 (Bit 0)  ●
+Kanal 2 (Bit 1)  ●
+Kanal 3 (Bit 2)  ●
+Transport         ·
+Kanal 4 (Bit 3)  ●
+Kanal 5 (Bit 4)  ●
+Kanal 6 (Bit 5)  ●
+Kanal 7 (Bit 6)  ●
+Kanal 8 (Bit 7)  ●</div></figure>
+<p>Ein Loch ist 1, kein Loch ist 0. Am Anfang und Ende jedes Streifens steht ein <b>Vorspann</b>: Sprossen nur mit Transportloch, also Null-Bytes. Er dient zum Einlegen in den Leser und wird von Programmen übergangen.</p>
+<h2 id="tape-read">Einen Streifen mit bloßem Auge lesen</h2>
+<p>Um eine Sprosse zu lesen, hält man den Streifen mit dem Transportloch näher an der oberen Kante und zählt die Löcher von Kanal 1 (Bit 0) bis Kanal 8 (Bit 7). Dann gruppiert man oktal wie an der Frontplatte: Kanäle 8–7, 6–5–4 und 3–2–1. Eine Sprosse mit Löchern in den Kanälen 1, 4, 5 und 6 ergibt <code>00 111 001</code>: oktal 071, hexadezimal 39h, das Zeichen „9“ in ASCII. Mit etwas Übung lasen Programmierer ganze Listings so und suchten falsche Bytes, die sie mit Klebeband flickten.</p>
+<p>Im Simulator öffnen die Knöpfe <i>Streifen ansehen</i> von Leser und Stanzer den ganzen Streifen in einem eigenen Fenster. Man kann ihn von Ende zu Ende durchrollen, mit dem Regler (oder Strg + Mausrad) vergrößern und die Dekodierung einschalten, die unter jede Sprosse den Hexwert und das Zeichen schreibt. Farbige Streifen darunter markieren Vorspann, Lader, Datenblöcke und Prüfsummen.</p>
+<h2 id="tape-ascii">Textstreifen</h2>
+<p>Ein Streifen kann einfach ASCII-Text enthalten: Jede Sprosse ist ein Zeichen, und jede Zeile endet mit Wagenrücklauf (CR, oktal 015) und Zeilenvorschub (LF, oktal 012). So sicherte man ein BASIC-Programm: Bei eingeschaltetem Stanzer tippte man <code>LIST</code>, und der Fernschreiber druckte und stanzte das Listing zugleich. Zum Laden legte man den Streifen in den Leser: als tippe jemand das Programm sehr schnell. Die vollständige ASCII-Tabelle steht im Anhang.</p>
+<h2 id="tape-binary">Binärstreifen und der Lader</h2>
+<p>Maschinenprogramme kommen binär auf den Streifen. Die Streifen des Simulators folgen diesem Format, ähnlich dem von MITS:</p>
+<ol>
+<li>Vorspann aus Null-Bytes.</li>
+<li>Ein Byte mit der Länge des <b>Laders der zweiten Stufe</b>, gefolgt von diesem Lader.</li>
+<li>Datenblöcke: das Byte <code>074</code> (3Ch), die Anzahl der Bytes im Block, die Zieladresse (niedriges, dann hohes Byte), die Daten und eine <b>Prüfsumme</b> (die Summe modulo 256 der Adressbytes und der Daten).</li>
+<li>Ein Endblock: das Byte <code>170</code> (78h) und danach die Startadresse des Programms.</li>
+</ol>
+<p>Die Prüfsumme schützt vor Lesefehlern: Stimmt die beim Laden berechnete Summe nicht mit der gespeicherten überein, hält der Lader mit HLT an, und die Lampen zeigen, wo. Der nächste Abschnitt erklärt, wie dieser Lader in die Maschine kommt.</p>
+<h2 id="tape-sim">Leser und Stanzer im Simulator</h2>
+<p>Das Feld <i>Lochstreifenleser/-stanzer</i> zeigt die Streifeneinheit des ASR-33 aus der Nähe. Oben ist der <b>Leser</b>: Der Streifen kommt von links, läuft unter dem Lesekopf durch und verlässt ihn nach rechts, eine Sprosse pro gelesenem Byte. Sein Hebel hat drei Stellungen: START schickt den Streifen an den Computer, STOP hält ihn an, FREE gibt ihn frei. Unten ist der <b>Stanzer</b>: ON stanzt alles, was der Fernschreiber druckt, OFF schaltet ab, REL. gibt den Streifen frei, B.SP. geht eine Sprosse zurück, FEED stanzt leeren Vorspann. Das Konfetti fällt in das Kästchen darunter.</p>
+<p>Der ursprüngliche ASR-33-Leser las 10 Zeichen pro Sekunde. Damit niemand zehn Minuten auf ein BASIC warten muss, bietet das Menü <i>Bus</i> einen Leser mit 300 Zeichen pro Sekunde oder sofortiges Laden.</p>
+
+<h1 id="boot">Programme laden</h1>
+<h2 id="boot-loader">Der an der Frontplatte eingegebene Lader</h2>
+<p>Ein frisch eingeschalteter Computer hat Unsinn im Speicher und kann keinen Streifen lesen. Jemand muss es ihm beibringen, und beim Altair sind das Sie, über die Schalter. Der <b>Lader der ersten Stufe</b> (Bootstrap) ist 30 Bytes lang. Er wartet auf Bytes vom seriellen Port, überspringt den Vorspann, liest die Länge der zweiten Stufe, legt diese Bytes ab Adresse 036 (oktal) in den Speicher und „fällt“ am Ende in sie hinein. Die zweite Stufe, die auf dem Streifen selbst kam, ist klüger: Sie versteht die Blöcke, prüft die Summen und springt am Ende ins Programm.</p>
+<p>Für einen Streifen im ASR-33 an Port B der 88-2SIO (die Grundeinstellung des Simulators) lauten die Bytes:</p>
+{{LOADER:2sioB}}
+<p>Die Dreiecke zeigen die Stellung der Schalter A7…A0: ▲ oben, ▽ unten. Legen Sie die 30 Bytes ab Adresse null ab (EXAMINE bei 000 000, DEPOSIT für das erste, DEPOSIT NEXT für alle weiteren). Das Menü <i>Bibliothek → Lader</i> zeigt die Varianten für die anderen Ports und kann sie automatisch ablegen.</p>
+<h2 id="boot-prom">Das Boot-PROM</h2>
+<p>Jedes Mal dreißig Bytes einzugeben ermüdet, und MITS selbst verkaufte die Karte 88-PMC, um feste Programme im PROM zu halten. Der Simulator hat bei Adresse FF00h (oktal 377 000) ein PROM, das den passenden Lader in den Speicher kopiert und startet. Die Sense-Schalter A9 und A8 wählen die Quelle: <code>00</code> Streifen an Port B (ASR-33), <code>01</code> Port A, <code>10</code> Karte 88-SIO, <code>11</code> Kassette an der 88-ACR. So geht’s: Adresse 377 000 einstellen (A15–A8 oben, die übrigen unten), EXAMINE, A9 und A8 einstellen und RUN.</p>
+<h2 id="boot-basic">Schritt für Schritt: BASIC vom Lochstreifen laden</h2>
+<ol class="steps">
+<li>Wählen Sie im Menü die Aufteilung mit Frontplatte und ADM-3A nebeneinander, gern mit einem dritten Feld für den Leser.</li>
+<li>Unter <i>Bibliothek → TINY BASIC 8800</i> auf <i>Streifen einlegen</i> klicken. Der Streifen erscheint im ASR-33-Leser.</li>
+<li>Altair einschalten, STOP betätigen und den Lader für Port B ablegen (oder das PROM nutzen, A9 und A8 unten).</li>
+<li>Den Leserhebel auf START stellen.</li>
+<li>Zur Adresse des Laders gehen (RESET beim eingegebenen Lader; EXAMINE 377 000 beim PROM) und RUN betätigen.</li>
+<li>Streifen und Lampen beobachten. Am Ende zeigt das Terminal <code>TINY BASIC 8800 V1.0</code>, den freien Speicher und <code>OK</code>. Sie können lostippen.</li>
+</ol>
+<div class="note">Der Simulator enthält nicht das ursprüngliche Altair BASIC von Microsoft, das proprietäre Software ist. TINY BASIC 8800 wurde eigens für diesen Simulator in 8080-Maschinensprache geschrieben und läuft wirklich auf der emulierten CPU: Man kann ihm an den Lampen bei der Arbeit zusehen.</div>
+<h2 id="boot-cassette">Von Kassette laden</h2>
+<p>Die Kassette war die billige Alternative zum Lochstreifen. Mit der Karte 88-ACR speicherte ein gewöhnlicher Rekorder Programme als Töne. Das Vorgehen gleicht dem beim Streifen: Kassette einlegen (<i>Bibliothek → Auf Kassette</i> oder das Rekordermenü), den Lader der 88-ACR benutzen (beim PROM A9 und A8 oben), PLAY am Rekorder und RUN an der Frontplatte.</p>
+
+<h1 id="per">Peripherie</h1>
+<h2 id="per-serial">Serielle Karten 88-SIO und 88-2SIO</h2>
+<p>Terminals und Fernschreiber sprechen seriell mit dem Altair: Die Bits jedes Zeichens laufen nacheinander über ein Adernpaar. Die ursprüngliche Karte 88-SIO hat einen seriellen Port; die 88-2SIO mit dem Motorola 6850 hat zwei. Jeder Port belegt zwei E/A-Adressen: eine für <b>Status/Steuerung</b> und eine für <b>Daten</b>.</p>
+<table>
+<tr><th>Karte</th><th>Status</th><th>Daten</th><th>Statusbits</th></tr>
+<tr><td>88-2SIO Port A</td><td>020 (10h)</td><td>021 (11h)</td><td rowspan="2">Bit 0 = 1: Zeichen empfangen; Bit 1 = 1: Senden möglich</td></tr>
+<tr><td>88-2SIO Port B</td><td>022 (12h)</td><td>023 (13h)</td></tr>
+<tr><td>88-SIO</td><td>000 (00h)</td><td>001 (01h)</td><td>Bit 0 = 0: Zeichen empfangen; Bit 7 = 0: Senden möglich (invertiert)</td></tr>
+</table>
+<p>Vor der Benutzung des 6850 schreibt man <code>003</code> (Rücksetzen) in den Steuerport und dann das Format, etwa <code>021</code> (8 Bits, 2 Stoppbits). Bit 7 des Steuerworts gibt den Empfangsinterrupt frei. Im Menü <i>Bus</i> wählen Sie, welches Gerät an welchem Port hängt und wie schnell jedes Kabel ist: 110 Baud ist die Geschwindigkeit des Fernschreibers, 9600 Baud die eines Videoterminals.</p>
+<h2 id="per-adm3a">Videoterminal Lear Siegler ADM-3A</h2>
+<p>Das 1976 erschienene ADM-3A war ein billiges „dummes“ Terminal: 24 Zeilen zu 80 Zeichen und eine Tastatur. Es machte aus dem Altair eine echte Maschine, an der man tippte und das Ergebnis auf dem Bildschirm sah. Klicken Sie auf das Terminal, um ihm den Fokus zu geben (die Lampe KBD leuchtet), und tippen Sie. Strg+V fügt Text ein, ideal für BASIC-Programme.</p>
+<table>
+<tr><th>Code</th><th>Wirkung beim ADM-3A</th></tr>
+<tr><td>007 BEL</td><td>Glocke</td></tr>
+<tr><td>010 BS</td><td>Cursor nach links</td></tr>
+<tr><td>012 LF</td><td>Cursor nach unten (rollt in der letzten Zeile)</td></tr>
+<tr><td>013 VT</td><td>Cursor nach oben</td></tr>
+<tr><td>014 FF</td><td>Cursor nach rechts</td></tr>
+<tr><td>015 CR</td><td>an den Zeilenanfang</td></tr>
+<tr><td>032 SUB</td><td>Bildschirm löschen, Cursor in die Ecke</td></tr>
+<tr><td>036 RS</td><td>Cursor nach links oben</td></tr>
+<tr><td>033 = z s</td><td>Cursor positionieren: ESC, „=“, Zeile + 32, Spalte + 32</td></tr>
+</table>
+<p>Die Pfeiltasten senden die Cursorcodes des ADM-3A. Die Phosphorfarbe (weiß, grün oder bernstein) wählt man unter <i>Einstellungen</i>.</p>
+<h2 id="per-tty">Fernschreiber ASR-33 und KSR-33</h2>
+<p>Der Teletype Modell 33 war eine an den Computer angeschlossene elektrische Schreibmaschine: Er druckte nur Großbuchstaben auf Rollenpapier, 10 Zeichen pro Sekunde, mit unvergesslichem Lärm. Das Modell ASR (Automatic Send-Receive) hatte links Lochstreifenleser und -stanzer, das KSR (Keyboard Send-Receive) nicht. Der Knopf LINE/LOCAL rechts neben der Tastatur bestimmt, ob das Getippte zum Computer geht (LINE) oder nur örtlich gedruckt wird (LOCAL), womit man Streifen ohne Computer vorbereiten kann.</p>
+<p>Um ein BASIC-Programm mit dem ASR-33 als Konsole auf Streifen zu sichern: Stanzer ein (ON), mit FEED etwas Vorspann stanzen, <code>LIST</code> tippen und RETURN, noch etwas Vorspann, Stanzer aus. Mit <i>Gestanzt → Leser</i> lädt man den Streifen zurück: Auf START tippt sich das Programm von selbst ein. Der Knopf <i>Papier ansehen</i> öffnet das gesamte bedruckte Papier, das sich als PDF sichern lässt.</p>
+<h2 id="per-printer">Drucker Altair 110 (88-LP)</h2>
+<p>Der MITS-Matrixdrucker druckte 80 Spalten mit 110 Zeichen pro Sekunde auf Endlospapier, jenes Papier mit Traktorlöchern an den Rändern und Perforation zwischen den Blättern. Im Simulator hängt er am Controller 88-LPC: Port 002 (02h) liefert den Status, Bit 0 ist 1, wenn der Drucker bereit ist, und Port 003 (03h) nimmt die Zeichen an. Code 015 (CR) fährt den Wagen zurück, 012 (LF) schiebt eine Zeile vor, 014 (FF) springt an den Anfang des nächsten Blatts; jedes Blatt hat 66 Zeilen.</p>
+<p>Das Papier kommt oben aus dem Drucker, mit den typischen grünen Streifen. <i>Ausdruck abreißen</i> reißt das Gedruckte ab und zeigt die ganzen Blätter in einem Fenster mit Zoom, Randlochung und aus Punkten geformten Zeichen. Dort lässt sich der Ausdruck als PDF oder Text sichern. Alle abgerissenen Ausdrucke bleiben unter <i>Abgerissene Ausdrucke</i> erhalten. In BASIC benutzt man <code>LPRINT</code> und <code>LLIST</code>.</p>
+{{CODE:asm_lpt}}
+<h2 id="per-cassette">Kassettenrekorder und Interface 88-ACR</h2>
+<p>Die 88-ACR (Audio Cassette Record) wandelte Bytes in Tonsignale für einen gewöhnlichen Rekorder um, mit 300 Baud: rund dreißig Bytes pro Sekunde. Sie arbeitet wie eine 88-SIO an den Ports 006 (Status) und 007 (Daten), mit derselben invertierten Logik. Der Rekorder im Simulator hat die Tasten REC, PLAY, REW, FF und STOP, ein Zählwerk und drehende Spulen. In BASIC sichert <code>CSAVE "A"</code> das Programm unter dem Namen „A“, und <code>CLOAD "A"</code> lädt es wieder; vor CSAVE REC drücken, vor CLOAD zurückspulen und PLAY drücken.</p>
+<h2 id="per-disk">Disketten 88-DCDD und 88-MDS</h2>
+<p>Das 8-Zoll-Diskettensystem von MITS fasste etwa 300 KB pro Diskette, in 77 Spuren zu 32 Sektoren mit je 137 Bytes. Die 5¼-Zoll-Version 88-MDS hatte 35 Spuren zu 16 Sektoren. Der Controller benutzt drei Ports:</p>
+<table>
+<tr><th>Port</th><th>Ausgabe (OUT)</th><th>Eingabe (IN)</th></tr>
+<tr><td>010 (08h)</td><td>wählt das Laufwerk (Bit 7 = 1 abwählen)</td><td>Status, aktiv low: Bit 0 schreibbereit, Bit 1 Kopf darf bewegt werden, Bit 2 Kopf geladen, Bit 6 Spur 0, Bit 7 Lesedaten bereit</td></tr>
+<tr><td>011 (09h)</td><td>Befehle: Bit 0 Spur vor, Bit 1 Spur zurück, Bit 2 Kopf laden, Bit 3 entladen, Bit 7 Schreiben beginnen</td><td>Sektorposition: Bit 0 = 0 am Sektoranfang, Bits 1–5 Sektornummer</td></tr>
+<tr><td>012 (0Ah)</td><td>zu schreibendes Byte</td><td>gelesenes Byte</td></tr>
+</table>
+<p>Das folgende Beispiel liest Sektor 0 von Spur 0 in Laufwerk 0 nach Adresse 0200h. Es zeigt den typischen Dialog mit dem Controller: Kopf positionieren, auf den richtigen Sektor warten und die 137 Bytes lesen, sobald sie ankommen.</p>
+{{CODE:asm_disk}}
+<p>Klicken Sie auf ein Laufwerk, um ein <code>.dsk</code>-Abbild oder eine leere Diskette einzulegen, auszuwerfen oder herunterzuladen. Die Disketten-Betriebssysteme jener Zeit (etwa Disk BASIC und CP/M) liegen dem Simulator nicht bei; Abbilder im MITS-Format lassen sich hier einlegen.</p>
+<h2 id="per-vdm">Videokarte VDM-1</h2>
+<p>Die VDM-1 von Processor Technology war eine der ersten Videokarten für Mikrocomputer. Sie zeigt 16 Zeilen zu 64 Zeichen, indem sie 1 KB Speicher direkt liest, von CC00h bis CFFFh: Schreibt man dort ein Byte, erscheint das Zeichen sofort auf dem Bildschirm. Bit 7 stellt das Zeichen invers dar. Port C8h steuert das Rollen: Die vier unteren Bits geben an, welche Speicherzeile oben erscheint, die vier oberen, wie viele Zeilen oben dunkel bleiben.</p>
+{{CODE:asm_vdm}}
+<h2 id="per-comter">Terminal MITS Comter II</h2>
+<p>Das Comter II war das hauseigene Terminal von MITS: eine ASCII-Tastatur mit einer Anzeige von nur 32 Zeichen. Es war billig und kompakt, zeigte aber nur eine Zeile auf einmal. Im Simulator kann es an jeden seriellen Port statt des ADM-3A angeschlossen werden.</p>
+<h2 id="per-other">Weitere Karten</h2>
+<p>Die 88-PMC hielt Programme im PROM; im Simulator enthält sie das Boot-PROM bei FF00h. Die RAM-Karten bestimmen, wie viel Speicher vorhanden ist; das Lesen einer Adresse ohne Speicher liefert 377 (FFh). Die Parallelkarte 88-4PIO, der direkte Speicherzugriff (88-DMAC), die Echtzeituhr und das PROM-Programmiergerät gab es und sie stehen in der Peripheriebroschüre, werden in dieser Version aber nicht emuliert. Auch die AUX-Schalter haben keine Funktion, wie beim ursprünglichen Altair 8800.</p>
+
+<h1 id="ml">Maschinensprache</h1>
+<p>Maschinensprache ist die Sprache, die die CPU unmittelbar versteht: Zahlen. Jeder Befehl ist ein Operationscode-Byte, manchmal gefolgt von einem oder zwei Bytes Daten oder Adresse. In diesem Kapitel lernen Sie, was im 8080 vor sich geht, und schreiben kleine Programme, die Sie wie 1975 über die Schalter eingeben.</p>
+<h2 id="ml-mem">Speicher und Adressen</h2>
+<p>Stellen Sie sich den Speicher als eine Reihe von 65 536 Schubladen vor, nummeriert von 0 bis 65 535. Jede enthält ein Byte. Die Nummer der Schublade ist ihre <b>Adresse</b>. Programm und Daten wohnen zusammen im selben Speicher: Die CPU unterscheidet nicht zwischen Programm- und Datenbyte, sie liest einfach die Bytes, auf die der Befehlszähler zeigt, und führt sie aus. Deshalb kann ein fehlerhaftes Programm „Daten ausführen“ und sich verirren.</p>
+<h2 id="ml-regs">Register</h2>
+<p>Im 8080 gibt es kleine, sehr schnelle Speicher, die <b>Register</b>. Das wichtigste ist der <b>Akkumulator</b> A, in dem gerechnet wird. Dazu kommen sechs Allzweckregister, B, C, D, E, H und L, die einzeln (8 Bit) oder paarweise arbeiten (BC, DE und HL, 16 Bit). Das Paar HL ist besonders: Es zeigt auf eine Speicheradresse, die in Befehlen M heißt. Außerdem gibt es den <b>Befehlszähler</b> PC, der auf den nächsten Befehl zeigt, den <b>Stapelzeiger</b> SP und das <b>Flagregister</b>.</p>
+<p>In den Operationscodes erscheinen die Register als Drei-Bit-Zahlen, eine Oktalziffer: B=0, C=1, D=2, E=3, H=4, L=5, M=6, A=7. So ist <code>MOV B,A</code> gleich 1·0·7 = <code>107</code>, und <code>MOV A,B</code> ist <code>170</code>.</p>
+<h2 id="ml-instr">Die ersten Befehle</h2>
+<table>
+<tr><th>Befehl</th><th>Oktal</th><th>Wirkung</th></tr>
+<tr><td>MVI r,Wert</td><td>0r6 ww</td><td>legt einen Wert in Register r</td></tr>
+<tr><td>MOV z,q</td><td>1zq</td><td>kopiert Register q nach Register z</td></tr>
+<tr><td>LDA Adresse</td><td>072 nn hh</td><td>A erhält das Byte aus dem Speicher</td></tr>
+<tr><td>STA Adresse</td><td>062 nn hh</td><td>speichert A</td></tr>
+<tr><td>ADD r</td><td>20r</td><td>A = A + r</td></tr>
+<tr><td>SUB r</td><td>22r</td><td>A = A − r</td></tr>
+<tr><td>INR r / DCR r</td><td>0r4 / 0r5</td><td>erhöht oder vermindert das Register um 1</td></tr>
+<tr><td>JMP Adresse</td><td>303 nn hh</td><td>springt zur Adresse</td></tr>
+<tr><td>HLT</td><td>166</td><td>hält die CPU an</td></tr>
+</table>
+<p>Beachten Sie, dass 16-Bit-Adressen mit dem <b>niedrigen Byte zuerst</b> kommen (nn) und das hohe danach (hh). Diese Reihenfolge, „little-endian“, verwirrt anfangs, ist aber die Regel des 8080. Bei <code>LDA 0080H</code> lauten die Bytes 072, 200, 000.</p>
+<h2 id="ml-flags">Flags</h2>
+<p>Nach einer Rechnung vermerkt der 8080 Eigenschaften des Ergebnisses in fünf Flags: <b>Z</b> (Null) ist 1, wenn das Ergebnis null ist; <b>S</b> (Vorzeichen) kopiert Bit 7 des Ergebnisses; <b>CY</b> (Übertrag) zeigt, dass eine Addition über 255 ging oder eine Subtraktion borgen musste; <b>P</b> (Parität) zeigt eine gerade Anzahl von Einsen; <b>AC</b> (Hilfsübertrag) ist der Übertrag aus Bit 3, für Dezimalrechnungen. Bedingte Sprünge schauen auf diese Flags, um den Weg des Programms zu wählen.</p>
+<h2 id="ml-io">Eingabe über die Sense-Schalter</h2>
+<p>Unser zweites Programm liest die Sense-Schalter, verdoppelt den Wert und speichert das Ergebnis. Es benutzt <code>IN 377</code>, das Port FFh liest, an dem die Schalter A15–A8 hängen.</p>
+{{LISTING:ml_double}}
+<p>Programm ablegen, eine Zahl an A15–A8 einstellen (etwa 00 000 101, fünf), RESET und RUN. Die CPU hält beim HLT von selbst an: Die Lampe HLTA leuchtet. STOP betätigen, Adresse 000 200 anzeigen, und Sie sehen 012, also zehn.</p>
+<h2 id="ml-loops">Schleifen und bedingte Sprünge</h2>
+<p>Richtig nützlich wird ein Computer, wenn er Dinge wiederholt. Das folgende Programm addiert fünf ab 0080h gespeicherte Zahlen. HL zeigt der Reihe nach auf jede Zahl, B zählt die verbleibenden, und der Sprung <code>JNZ</code> (springe, wenn nicht null) wiederholt die Schleife, bis B null ist.</p>
+{{LISTING:ml_sum}}
+<p>Führen Sie es mit SINGLE STEP aus und sehen Sie die Adresse mit jedem Schleifendurchlauf steigen. Die bedingten Sprünge des 8080 sind JZ/JNZ (Null), JC/JNC (Übertrag), JP/JM (Vorzeichen plus oder minus) und JPE/JPO (Parität).</p>
+<h2 id="ml-stack">Der Stapel und Unterprogramme</h2>
+<p>Der <b>Stapel</b> ist ein Speicherbereich, der wie ein Tellerstapel benutzt wird: Was zuletzt hinaufkommt, geht zuerst herunter. <code>PUSH</code> legt ein Registerpaar oben ab, <code>POP</code> nimmt es herunter. Der Befehl <code>CALL</code> legt die Rücksprungadresse auf den Stapel und springt in ein <b>Unterprogramm</b>; <code>RET</code> nimmt die Adresse herunter und kehrt zurück. So kann dasselbe Stück Code von vielen Stellen aus benutzt werden. Vor dem ersten Gebrauch muss das Programm mit <code>LXI SP</code> festlegen, wo der Stapel liegt.</p>
+{{LISTING:ml_sub}}
+<p>Beobachten Sie im Einzelschritt, wie die Lampe STACK leuchtet, wenn die Rücksprungadresse auf den Stapel geschrieben und wieder gelesen wird.</p>
+<h2 id="ml-out">Ausgabe am Terminal</h2>
+<p>Um ein Zeichen ans Terminal zu schicken, wartet das Programm, bis der serielle Port frei ist (Statusbit 1), und schreibt den ASCII-Code in den Datenport:</p>
+{{LISTING:ml_char}}
+<h2 id="ml-exercises">Übungen</h2>
+<ol>
+<li>Ändern Sie das Additionsprogramm so, dass es die zweite Zahl von der ersten abzieht (ADD durch SUB ersetzen und den Übertrag beobachten, wenn das Ergebnis negativ wird).</li>
+<li>Schreiben Sie ein Programm, das die Sense-Schalter pausenlos nach 0080h kopiert, und legen Sie die Schalter um, während es läuft.</li>
+<li>Ändern Sie die Summe der fünf Zahlen auf zehn Zahlen.</li>
+<li>Schreiben Sie ein Programm, das die Buchstaben A bis Z ans Terminal schickt (Tipp: INR A und Vergleich mit CPI).</li>
+</ol>
+
+<h1 id="asm">8080-Assemblerkurs</h1>
+<p>Programme oktal zu schreiben ist lehrreich, aber langsam und fehleranfällig. Die <b>Assemblersprache</b> erlaubt es, Befehle beim Namen zu nennen (Mnemonics), Adressen zu benennen (Marken) und die Codes von einem Programm, dem <b>Assembler</b>, berechnen zu lassen. 1975 assemblierten Altair-Besitzer von Hand, mit Bleistift und Tabelle, oder benutzten Assembler auf größeren Rechnern; bald gab es Assembler für den Altair selbst.</p>
+<h2 id="asm-tool">Das Assembler-Werkzeug des Simulators</h2>
+<p>Wählen Sie in einem Feld <i>Assembler (Lernwerkzeug)</i>. Links schreiben Sie das Programm, rechts erscheint das Listing mit Adressen und Bytes hexadezimal oder oktal. Die Knöpfe <i>Assemblieren</i>, <i>In den Speicher</i> (legt das Programm ab und setzt den PC), <i>Streifen erzeugen</i> (erzeugt einen Binärstreifen und legt ihn in den Leser, für den historischen Weg) und <i>Beispiele</i> vervollständigen das Werkzeug. Das Feld <i>Debugger</i> zeigt Register, Flags, Speicher und die nächsten Befehle und erlaubt Haltepunkte.</p>
+<h2 id="asm-syntax">Syntax</h2>
+<p>Jede Zeile hat bis zu vier Felder: Marke, Befehl, Operanden und Kommentar.</p>
+{{CODE:asm_skel}}
+<p>Marken enden mit einem Doppelpunkt und kennzeichnen eine Adresse. Kommentare beginnen mit einem Semikolon. Zahlen können dezimal (<code>65</code>), hexadezimal (<code>41H</code>; beginnt die Zahl mit einem Buchstaben, eine Null voranstellen, etwa <code>0FFH</code>), oktal (<code>101O</code> oder <code>101Q</code>), binär (<code>01000001B</code>) oder Zeichen (<code>'A'</code>) sein. Das Symbol <code>$</code> steht für die aktuelle Adresse. Ausdrücke kennen <code>+ - * /</code>, <code>MOD</code>, <code>AND OR XOR NOT</code>, <code>SHL SHR</code>, <code>HIGH</code> und <code>LOW</code>.</p>
+<table>
+<tr><th>Direktive</th><th>Zweck</th></tr>
+<tr><td>ORG Adr</td><td>ab dieser Adresse assemblieren</td></tr>
+<tr><td>Name EQU Wert</td><td>gibt einem Wert einen Namen (Konstante)</td></tr>
+<tr><td>DB a,b,'Text'</td><td>legt Bytes und Texte ab</td></tr>
+<tr><td>DW Wert</td><td>legt 16-Bit-Wörter ab (niedriges Byte zuerst)</td></tr>
+<tr><td>DS n</td><td>reserviert n Bytes</td></tr>
+<tr><td>END Start</td><td>Programmende und Startadresse</td></tr>
+<tr><td>IF / ELSE / ENDIF</td><td>bedingte Assemblierung</td></tr>
+<tr><td>Name MACRO p1,p2 … ENDM</td><td>Makros mit Parametern</td></tr>
+</table>
+<h2 id="asm-data">Daten bewegen</h2>
+<p><code>MOV</code> kopiert zwischen Registern, <code>MVI</code> lädt einen Sofortwert, <code>LXI</code> lädt ein Paar mit 16 Bit. In den Speicher führen drei Wege: über die direkte Adresse (<code>LDA</code>, <code>STA</code> und <code>LHLD</code>/<code>SHLD</code> für 16 Bit), über das Paar HL (<code>MOV A,M</code>, <code>MOV M,A</code>, <code>MVI M,Wert</code>) und über die Paare BC und DE (<code>LDAX</code> und <code>STAX</code>). <code>XCHG</code> vertauscht DE mit HL, <code>XTHL</code> vertauscht HL mit der Stapelspitze.</p>
+<h2 id="asm-arith">Arithmetik</h2>
+<p><code>ADD</code>, <code>ADC</code> (Addition mit Übertrag), <code>SUB</code>, <code>SBB</code> (Subtraktion mit Borgen) und ihre Sofortformen <code>ADI</code>, <code>ACI</code>, <code>SUI</code>, <code>SBI</code> arbeiten mit dem Akkumulator. <code>INR</code>/<code>DCR</code> ändern ein 8-Bit-Register, ohne den Übertrag zu berühren; <code>INX</code>/<code>DCX</code> ändern ein 16-Bit-Paar, ohne irgendein Flag zu berühren. <code>DAD</code> addiert ein Paar zu HL: die einzige 16-Bit-Addition des 8080.</p>
+{{CODE:asm_add16}}
+<p>Der 8080 kennt weder Multiplikations- noch Divisionsbefehl: Man rechnet mit Verschiebungen und Additionen, genau wie die schriftliche Multiplikation, nur binär.</p>
+{{CODE:asm_mul}}
+<p>Für Dezimalrechnungen gibt es <b>BCD</b>: Jede Hälfte eines Bytes enthält eine Ziffer von 0 bis 9. Nach der Addition zweier BCD-Zahlen korrigiert <code>DAA</code> das Ergebnis:</p>
+{{CODE:asm_bcd}}
+<h2 id="asm-logic">Logik, Vergleiche und Rotationen</h2>
+<p><code>ANA</code>/<code>ANI</code> (UND), <code>ORA</code>/<code>ORI</code> (ODER) und <code>XRA</code>/<code>XRI</code> (exklusives ODER) arbeiten bitweise; damit isoliert, setzt oder invertiert man Bits. <code>XRA A</code> ist der kürzeste Weg, den Akkumulator zu löschen. <code>CMP</code>/<code>CPI</code> vergleichen: Sie subtrahieren nur, um die Flags zu setzen, und lassen A unverändert. Nach <code>CPI 10</code> zeigt Z Gleichheit und der Übertrag, dass A kleiner als 10 war. <code>RLC</code>, <code>RRC</code>, <code>RAL</code> und <code>RAR</code> drehen den Akkumulator um ein Bit nach links oder rechts, mit oder ohne Umweg über den Übertrag; <code>CMA</code> invertiert alle Bits, <code>STC</code>/<code>CMC</code> setzen oder invertieren den Übertrag.</p>
+<h2 id="asm-branch">Sprünge, Aufrufe und Rücksprünge</h2>
+<p>Neben <code>JMP</code> und den bedingten Sprüngen gibt es auch Aufrufe und Rücksprünge in bedingter Form: <code>CZ</code>, <code>CNC</code>, <code>RZ</code>, <code>RNZ</code> und so weiter. <code>PCHL</code> springt an die Adresse in HL, womit sich Sprungtabellen bauen lassen. <code>RST n</code> ist ein Ein-Byte-Aufruf an Adresse n×8, viel benutzt für Interrupts.</p>
+<h2 id="asm-io">Ein- und Ausgabe</h2>
+<p><code>IN Port</code> liest ein Byte von einem Port nach A; <code>OUT Port</code> schreibt A auf einen Port. Mit den Unterprogrammen zum Ausgeben und zur Hexumwandlung hat man eine Grundlage für jedes Programm, das mit dem Terminal spricht:</p>
+{{CODE:asm_print}}
+{{CODE:asm_hex}}
+<h2 id="asm-int">Interrupts</h2>
+<p>Statt den seriellen Port immer wieder zu fragen, ob eine Taste angekommen ist, kann ein Programm sich von der Karte benachrichtigen lassen. Fordert ein Gerät einen Interrupt an und sind Interrupts freigegeben (<code>EI</code>, Lampe INTE), beendet die CPU den laufenden Befehl, sperrt weitere Interrupts und führt den Befehl aus, den das Gerät auf den Bus legt. Bei einem Altair ohne Vektorkarte steht der Bus dann auf 377, und das ist genau <code>RST 7</code>: Die CPU ruft Adresse 0038h auf. Das folgende Programm zählt weiter, während es die getippten Tasten zurückschickt:</p>
+{{CODE:asm_int}}
+<h2 id="asm-techniques">Techniken: Sortieren</h2>
+<p>Zum Abschluss ein klassischer Algorithmus: Bubblesort, der die Tabelle durchläuft und vertauschte Nachbarn tauscht, bis ein ganzer Durchgang ohne Tausch endet.</p>
+{{CODE:asm_sort}}
+<p>Assemblieren, ablegen und starten; danach die Tabelle im Debugger ansehen. Messen Sie die Zeit für größere Tabellen, indem Sie N ändern.</p>
+<h2 id="asm-project">Projektvorschläge</h2>
+<ol>
+<li>Ein Programm, das eine am Terminal getippte Zeile liest und rückwärts ausgibt.</li>
+<li>Eine Uhr, die auf der VDM-1 Sekunden anzeigt, mit einer auf 2 MHz abgestimmten Warteschleife.</li>
+<li>Eine Version von Kill the Bit, die den Punktestand am Terminal zeigt.</li>
+<li>Ein Unterprogramm, das einen Speicherblock hexadezimal auf dem Drucker ausgibt.</li>
+<li>Studieren Sie den Monitor der Bibliothek (<i>Listing</i>) und fügen Sie ihm einen neuen Befehl hinzu.</li>
+</ol>
+
+<h1 id="basic">BASIC-Kurs</h1>
+<p>BASIC steht für Beginner’s All-purpose Symbolic Instruction Code: eine 1964 geschaffene Sprache, damit jeder programmieren kann. Auf dem Altair machte BASIC aus der Lampenmaschine einen Computer, den jeder am Terminal benutzen konnte. Der Simulator bringt <b>TINY BASIC 8800</b> mit, ein Ganzzahl-BASIC im Geist der „Tiny BASICs“, die Bastler 1976 austauschten, mit Textvariablen, Feldern, Drucker und Kassette.</p>
+<h2 id="bas-start">Erster Kontakt</h2>
+<p>Laden Sie BASIC (vom Streifen, von Kassette oder ohne Umweg mit <i>Bibliothek → TINY BASIC 8800 → In den Speicher laden</i> und danach RUN). Erscheint <code>OK</code>, wartet BASIC auf Befehle. Tippen Sie:</p>
+<pre class="code">PRINT "HALLO, ALTAIR"
+PRINT 2+3*4</pre>
+<p>Jede Zeile wird ausgeführt, sobald Sie RETURN drücken: der <b>Direktmodus</b>. BASIC kennt keine Umlaute; Befehle darf man klein schreiben, BASIC wandelt sie um.</p>
+<h2 id="bas-prog">Programme schreiben</h2>
+<p>Eine Zeile, die mit einer Zahl beginnt, wird nicht ausgeführt, sondern als Teil eines <b>Programms</b> gespeichert. Die Zeilennummern bestimmen die Reihenfolge. Tippen Sie:</p>
+<pre class="code">10 FOR I = 1 TO 5
+20 PRINT "HELLO FROM ALTAIR"
+30 NEXT I
+40 END
+RUN</pre>
+<p><code>LIST</code> zeigt das Programm (<code>LIST 20</code>, <code>LIST 10-30</code>), <code>RUN</code> startet es, <code>NEW</code> löscht alles. Um eine Zeile zu verbessern, tippt man sie mit derselben Nummer neu; um sie zu löschen, nur die Nummer. Nummerieren Sie in Zehnerschritten, damit Platz für neue Zeilen bleibt. Beim Tippen löscht die Rücktaste das letzte Zeichen, Strg+U verwirft die Zeile. Ein laufendes Programm unterbricht man mit Strg+C.</p>
+<h2 id="bas-print">PRINT</h2>
+<p><code>PRINT</code> gibt Texte in Anführungszeichen und Werte von Ausdrücken aus. Ein Semikolon fügt Elemente aneinander, ein Komma springt in die nächste Spalte zu 14 Zeichen, ein Semikolon am Ende verhindert den Zeilenwechsel. <code>TAB(n)</code> rückt bis Spalte n vor. Das Fragezeichen kürzt PRINT ab. Positive Zahlen erhalten vorn ein Leerzeichen an Stelle des Vorzeichens.</p>
+<pre class="code">10 PRINT "A","B","C"
+20 PRINT "SUMME:";2+2;" PRODUKT:";3*4
+30 PRINT TAB(10);"*"</pre>
+<h2 id="bas-vars">Variablen und Arithmetik</h2>
+<p>Zahlenvariablen heißen mit einem Buchstaben, A bis Z, und enthalten <b>ganze</b> Zahlen von −32768 bis 32767. Die Rechenarten sind <code>+ - * /</code> und <code>MOD</code> (Rest); die Division lässt den Nachkommateil fallen: <code>7/2</code> ergibt 3. Klammern ändern die Reihenfolge. Läuft ein Ergebnis über die Grenzen, „springt es herum“. Hexadezimal- und Oktalzahlen schreibt man <code>&amp;HFF</code> und <code>&amp;O377</code>. Das Wort LET ist freiwillig:</p>
+<pre class="code">10 LET A = 10
+20 B = A * 3 + 1
+30 PRINT A, B, B MOD 7</pre>
+<h2 id="bas-input">INPUT</h2>
+<p><code>INPUT</code> hält das Programm an und wartet, bis der Benutzer einen Wert tippt. Davor kann eine Meldung stehen, danach mehrere durch Kommas getrennte Variablen:</p>
+<pre class="code">10 INPUT "WIE HEISST DU";N$
+20 INPUT "UND WIE ALT BIST DU";I
+30 PRINT "HALLO, ";N$;". IN 10 JAHREN BIST DU";I+10</pre>
+<h2 id="bas-if">Entscheidungen: IF … THEN</h2>
+<p><code>IF Bedingung THEN</code> führt den Rest der Zeile nur aus, wenn die Bedingung wahr ist. Nach THEN kann eine Zeilennummer (ein Sprung) oder Anweisungen stehen. Die Vergleiche sind <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code> und lassen sich mit <code>AND</code>, <code>OR</code> und <code>NOT</code> verknüpfen. Ein Vergleich ergibt −1, wenn er wahr ist, und 0, wenn er falsch ist. <code>GOTO</code> springt zu einer anderen Zeile.</p>
+<pre class="code">10 INPUT "EINE ZAHL";N
+20 IF N &lt; 0 THEN PRINT "NEGATIV":GOTO 10
+30 IF N MOD 2 = 0 THEN PRINT "GERADE":GOTO 10
+40 PRINT "UNGERADE"
+50 GOTO 10</pre>
+<div class="note">TINY BASIC 8800 kennt kein ELSE. Deshalb springt Zeile 30 nach der Ausgabe von GERADE mit GOTO zurück, und Zeile 40 wird nur bei ungeraden Zahlen erreicht. Ist etwas falsch, nennen Meldungen wie <code>?SYNTAX ERROR IN 30</code> die fehlerhafte Zeile. Verlassen Sie das Programm mit Strg+C.</div>
+<h2 id="bas-for">Schleifen: FOR … NEXT</h2>
+<p><code>FOR Variable = Anfang TO Ende [STEP Schritt]</code> wiederholt die Zeilen bis zum zugehörigen <code>NEXT</code>. Der Schritt darf negativ sein. Schleifen lassen sich verschachteln:</p>
+<pre class="code">10 FOR L = 1 TO 5
+20 FOR C = 1 TO L
+30 PRINT "*";
+40 NEXT C
+50 PRINT
+60 NEXT L</pre>
+<p>Mehrere Anweisungen können durch Doppelpunkte getrennt in einer Zeile stehen: <code>FOR I=1 TO 3:PRINT I:NEXT</code>.</p>
+<h2 id="bas-gosub">Unterprogramme: GOSUB und RETURN</h2>
+<p><code>GOSUB Zeile</code> verzweigt in ein Unterprogramm, das mit <code>RETURN</code> endet; danach geht es direkt hinter dem GOSUB weiter. <code>ON n GOTO a,b,c</code> und <code>ON n GOSUB a,b,c</code> wählen das Ziel nach dem Wert von n.</p>
+<pre class="code">10 FOR I = 1 TO 3
+20 GOSUB 100
+30 NEXT I
+40 END
+100 PRINT "ZIERZEILE NUMMER";I
+110 RETURN</pre>
+<h2 id="bas-strings">Texte (Strings)</h2>
+<p>Textvariablen heißen mit einem Buchstaben und Dollarzeichen, A$ bis Z$, und enthalten bis zu 63 Zeichen. Das Zeichen + verbindet Texte. Die Textfunktionen sind <code>LEN(A$)</code> (Länge), <code>LEFT$(A$,n)</code>, <code>RIGHT$(A$,n)</code>, <code>MID$(A$,Anfang,n)</code>, <code>CHR$(Code)</code>, <code>ASC(A$)</code> (Code des ersten Zeichens), <code>STR$(n)</code> (Zahl in Text) und <code>VAL(A$)</code> (Text in Zahl). <code>INKEY$</code> liefert die gedrückte Taste oder einen leeren Text, ohne das Programm anzuhalten. Texte lassen sich mit = und &lt; vergleichen.</p>
+<pre class="code">10 INPUT "TIPPE EIN WORT";P$
+20 R$=""
+30 FOR I = LEN(P$) TO 1 STEP -1
+40 R$ = R$ + MID$(P$,I,1)
+50 NEXT I
+60 PRINT "RUECKWAERTS: ";R$
+70 IF R$ = P$ THEN PRINT "EIN PALINDROM!"</pre>
+<h2 id="bas-arrays">Felder</h2>
+<p><code>DIM A(50)</code> erzeugt ein Feld A mit 51 Elementen, A(0) bis A(50). Ohne DIM hat ein Feld 11 Elemente. Jeder Buchstabe kann zugleich eine einfache Variable, ein Feld und einen Text haben: A, A(5) und A$ sind verschiedene Dinge.</p>
+<pre class="code">10 DIM N(9)
+20 FOR I = 0 TO 9:N(I) = RND(100):NEXT I
+30 M = N(0)
+40 FOR I = 1 TO 9:IF N(I) &gt; M THEN M = N(I)
+50 NEXT I
+60 FOR I = 0 TO 9:PRINT N(I);:NEXT I
+70 PRINT:PRINT "GROESSTE:";M</pre>
+<h2 id="bas-data">READ, DATA und RESTORE</h2>
+<p><code>DATA</code>-Zeilen halten Werte im Programm; <code>READ</code> liest sie der Reihe nach; <code>RESTORE</code> fängt wieder beim ersten an. Texte mit Kommas stehen in Anführungszeichen. In TINY BASIC 8800 muss DATA die letzte Anweisung ihrer Zeile sein.</p>
+<pre class="code">10 FOR I = 1 TO 3
+20 READ N$, P
+30 PRINT N$; TAB(12); P
+40 NEXT I
+50 DATA "REIS",12,"BOHNEN",9,"KAFFEE",21</pre>
+<h2 id="bas-func">Zahlenfunktionen</h2>
+<table>
+<tr><th>Funktion</th><th>Ergebnis</th></tr>
+<tr><td>ABS(n)</td><td>Betrag</td></tr>
+<tr><td>SGN(n)</td><td>−1, 0 oder 1 je nach Vorzeichen</td></tr>
+<tr><td>RND(n)</td><td>Zufallszahl von 1 bis n (RND(0): 0 bis 32767)</td></tr>
+<tr><td>FRE(0)</td><td>freie Speicherbytes</td></tr>
+<tr><td>PEEK(a)</td><td>Speicherbyte an Adresse a</td></tr>
+<tr><td>INP(p)</td><td>von Port p gelesenes Byte</td></tr>
+<tr><td>USR(a[,n])</td><td>ruft ein Maschinenprogramm an Adresse a mit HL = n auf; liefert HL</td></tr>
+</table>
+<h2 id="bas-hw">BASIC und die Hardware</h2>
+<p>BASIC spricht direkt mit der Maschine. <code>POKE a,w</code> schreibt ein Byte in den Speicher, <code>OUT p,w</code> schreibt auf einen Port, <code>WAIT p,m</code> wartet, bis ein Bit der Maske m an Port p erscheint. Damit lassen sich die Sense-Schalter lesen (<code>INP(255)</code>), auf den VDM-1-Bildschirm schreiben (<code>POKE &amp;HCC00,65</code> zeigt ein A in der Ecke) oder Zeichen an beliebige Ports schicken. Das Programm LIGHTS.BAS der Bibliothek zeigt die Sense-Schalter binär am Terminal.</p>
+<h2 id="bas-save">Programme aufbewahren: Drucker, Streifen und Kassette</h2>
+<p><code>LPRINT</code> wirkt wie PRINT, schreibt aber auf den Drucker; <code>LLIST</code> listet das Programm dort. Um das Programm auf Kassette zu sichern, REC am Rekorder drücken und <code>CSAVE "P"</code> tippen (der Name ist ein Buchstabe); zum Zurückholen zurückspulen, PLAY drücken und <code>CLOAD "P"</code> tippen. Mit dem Fernschreiber kommt das Programm bei eingeschaltetem Stanzer und einem <code>LIST</code> auf Lochstreifen und über den Leser zurück, wie im Peripheriekapitel beschrieben. Die Beispielprogramme der Bibliothek lassen sich auch automatisch ins Terminal „eintippen“.</p>
+<h2 id="bas-errors">Fehlermeldungen</h2>
+<table>
+<tr><th>Meldung</th><th>Wahrscheinliche Ursache</th></tr>
+<tr><td>?SYNTAX ERROR</td><td>Anweisung falsch geschrieben oder am falschen Platz</td></tr>
+<tr><td>?UNDEFINED LINE ERROR</td><td>GOTO oder GOSUB zu einer nicht vorhandenen Zeile</td></tr>
+<tr><td>?RETURN WITHOUT GOSUB ERROR</td><td>RETURN ohne GOSUB (das Programm ist ins Unterprogramm „gefallen“)</td></tr>
+<tr><td>?NEXT WITHOUT FOR ERROR</td><td>NEXT ohne zugehöriges FOR</td></tr>
+<tr><td>?OUT OF MEMORY ERROR</td><td>Programm oder Felder zu groß</td></tr>
+<tr><td>?DIVISION BY ZERO ERROR</td><td>Division durch null</td></tr>
+<tr><td>?OUT OF DATA ERROR</td><td>READ ohne weitere DATA</td></tr>
+<tr><td>?BAD SUBSCRIPT ERROR</td><td>Index außerhalb des Felds</td></tr>
+<tr><td>?TYPE MISMATCH ERROR</td><td>Text statt Zahl oder umgekehrt</td></tr>
+<tr><td>?STRING TOO COMPLEX ERROR</td><td>Textausdruck zu verwickelt</td></tr>
+<tr><td>?ILLEGAL QUANTITY ERROR</td><td>ungültiger Wert für die Funktion</td></tr>
+<tr><td>?REDIMENSIONED ARRAY ERROR</td><td>DIM eines bereits vorhandenen Felds</td></tr>
+<tr><td>?TOO MANY GOSUB/FOR ERROR</td><td>mehr als 16 aktive GOSUB und FOR</td></tr>
+<tr><td>?TAPE ERROR</td><td>Lesefehler bei CLOAD</td></tr>
+</table>
+<h2 id="bas-ref">Befehlsübersicht</h2>
+<p><b>Kommandos:</b> LIST, LLIST, RUN, NEW, CLEAR, CSAVE, CLOAD. <b>Anweisungen:</b> PRINT (?), LPRINT, INPUT, LET, IF…THEN, GOTO, GOSUB, RETURN, ON…GOTO/GOSUB, FOR…TO…STEP, NEXT, DIM, READ, DATA, RESTORE, REM, END, STOP, POKE, OUT, WAIT, CLS. <b>Funktionen:</b> ABS, SGN, RND, PEEK, INP, LEN, ASC, VAL, FRE, USR, CHR$, STR$, LEFT$, RIGHT$, MID$, INKEY$, TAB. <b>Operatoren:</b> + − * / MOD, = &lt;&gt; &lt; &gt; &lt;= &gt;=, AND, OR, NOT.</p>
+<h2 id="bas-projects">Übungsprojekte</h2>
+<ol>
+<li>Starten und studieren Sie GUESS.BAS (Zahlenraten) und begrenzen Sie die Zahl der Versuche.</li>
+<li>Drucken Sie eine Umrechnungstabelle von Kilometern in Meilen auf dem Drucker.</li>
+<li>Legen Sie Namen und Alter von zehn Personen in DATA-Zeilen ab, lesen Sie die Alter in ein Feld und zeigen Sie den Durchschnitt und den Namen der ältesten Person.</li>
+<li>Zeichnen Sie ein Balkendiagramm mit den Daten von DICE.BAS.</li>
+<li>Schreiben Sie mit PEEK und POKE ein Programm, das alles, was Sie tippen, auf dem VDM-1-Bildschirm zeigt.</li>
+</ol>
+
+<h1 id="appx">Anhang</h1>
+<h2 id="appx-ports">E/A-Portbelegung</h2>
+<table>
+<tr><th>Port (okt / hex)</th><th>Karte</th><th>Zweck</th></tr>
+<tr><td>000–001 / 00–01h</td><td>88-SIO</td><td>Status / Daten</td></tr>
+<tr><td>002–003 / 02–03h</td><td>88-LPC</td><td>Druckerstatus / Daten</td></tr>
+<tr><td>006–007 / 06–07h</td><td>88-ACR</td><td>Kassettenstatus / Daten</td></tr>
+<tr><td>010–012 / 08–0Ah</td><td>88-DCDD / 88-MDS</td><td>Auswahl und Status / Steuerung und Sektor / Daten</td></tr>
+<tr><td>020–021 / 10–11h</td><td>88-2SIO A</td><td>Steuerung-Status / Daten</td></tr>
+<tr><td>022–023 / 12–13h</td><td>88-2SIO B</td><td>Steuerung-Status / Daten</td></tr>
+<tr><td>310 / C8h</td><td>VDM-1</td><td>Rollen und Dunkeltasten</td></tr>
+<tr><td>377 / FFh</td><td>Frontplatte</td><td>Sense-Schalter (Eingabe)</td></tr>
+</table>
+<h2 id="appx-mem">Speicherbelegung des Simulators</h2>
+<table>
+<tr><th>Adressen</th><th>Inhalt</th></tr>
+<tr><td>0000–001Dh</td><td>Lader der ersten Stufe (falls benutzt)</td></tr>
+<tr><td>001E–00FFh</td><td>Lader der zweiten Stufe und sein Stapel</td></tr>
+<tr><td>0100h–</td><td>TINY BASIC 8800 und seine Programme</td></tr>
+<tr><td>CC00–CFFFh</td><td>Bildspeicher der VDM-1</td></tr>
+<tr><td>D000h–</td><td>MONITOR 8800 (falls geladen)</td></tr>
+<tr><td>FF00–FFFFh</td><td>Boot-PROM (Karte 88-PMC)</td></tr>
+</table>
+<h2 id="appx-opcodes">Operationscodes des 8080</h2>
+<p>Die erste Tabelle ist hexadezimal geordnet; die zweite, oktale zeigt, wie sich die Codes in 2-3-3-Bit-Felder gliedern. <code>d8</code> ist ein Datenbyte, <code>a16</code> eine 16-Bit-Adresse (niedriges Byte zuerst). Mit Stern markierte Codes sind undokumentierte Doppelungen.</p>
+{{OPCODES}}
+<h2 id="appx-ascii">ASCII-Tabelle</h2>
+{{ASCII}}
+<h2 id="appx-glossary">Glossar</h2>
+<p><b>Akkumulator:</b> Register A, in dem gerechnet wird. <b>Baud:</b> Bits pro Sekunde auf einer seriellen Leitung. <b>Bus:</b> die Leitungen, die CPU, Speicher und Karten verbinden. <b>Bootstrap:</b> kleines Programm, das ein größeres lädt. <b>Byte:</b> acht Bits. <b>Maschinenzyklus:</b> jeder Buszugriff der CPU. <b>Adresse:</b> Nummer einer Speicherstelle. <b>Flag:</b> Kennzeichen einer Eigenschaft des letzten Ergebnisses. <b>Vorspann:</b> Streifenstück ohne Daten. <b>Mnemonic:</b> Kurzname eines Befehls. <b>Oktal:</b> Basis 8. <b>Opcode:</b> Operationscode eines Befehls. <b>Stapel:</b> Speicherbereich nach dem Prinzip „zuletzt hinein, zuerst heraus“. <b>Port:</b> Ein-/Ausgabeadresse. <b>PROM:</b> programmierbarer Festwertspeicher. <b>Sprosse:</b> eine Lochreihe des Streifens, ein Byte. <b>Sense-Schalter:</b> die Schalter A15–A8, über Port 377 lesbar.</p>

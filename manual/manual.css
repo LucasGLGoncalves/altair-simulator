@@ -1,0 +1,72 @@
+@font-face { font-family: 'Pixel8800'; src: url(data:font/ttf;base64,__FONT__) format('truetype'); }
+:root { --paper: #e7e3c6; --paper2: #d6d1b0; --ink: #2f2a26; --ink2: #6a5f55; --red: #a83f33; --green: #56703a; --desk: #1b1a20; --rule: #b7b192; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--desk); color: var(--ink); font: 18px/1.62 Georgia, 'Times New Roman', serif; }
+.lang-only { display: none; }
+body[data-lang="pt"] .lang-only[data-l="pt"], body[data-lang="en"] .lang-only[data-l="en"], body[data-lang="de"] .lang-only[data-l="de"], body[data-lang="fr"] .lang-only[data-l="fr"] { display: revert; }
+body[data-lang] .book.lang-only { display: none; }
+body[data-lang="pt"] .book[data-l="pt"], body[data-lang="en"] .book[data-l="en"], body[data-lang="de"] .book[data-l="de"], body[data-lang="fr"] .book[data-l="fr"] { display: grid; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 8px 14px; background: #24222a; color: #d8d3c0; border-bottom: 4px solid #0b0a0d; font-family: Pixel8800, monospace; font-size: 22px; }
+.bar .brand { color: var(--paper); letter-spacing: 2px; }
+.bar .sp { flex: 1; }
+.langsel button, .btn { font: inherit; color: #d8d3c0; background: #2e2c35; border: 2px solid #0b0a0d; padding: 2px 10px; cursor: pointer; text-decoration: none; box-shadow: inset 2px 2px 0 #4a4654, inset -2px -2px 0 #19171d; }
+.langsel button.on { background: var(--green); color: #fff; }
+.btn { background: #c9a227; color: #1f1b10; box-shadow: inset 2px 2px 0 #f0d570, inset -2px -2px 0 #8a6e14; }
+.book { grid-template-columns: minmax(220px, 300px) 1fr; gap: 0; max-width: 1400px; margin: 0 auto; }
+.toc { position: sticky; top: 52px; align-self: start; max-height: calc(100vh - 52px); overflow: auto; padding: 16px 12px; color: #d8d3c0; font-size: 15px; }
+.toc ol { list-style: none; padding: 0; margin: 10px 0; }
+.toc li { margin: 3px 0; }
+.toc li.l2 { padding-left: 14px; font-size: 14px; }
+.toc a { color: #d8d3c0; text-decoration: none; }
+.toc a:hover { color: #ffd96a; }
+.stamp { display: inline-block; font-family: Pixel8800, monospace; font-size: 22px; color: #d55c4c; border: 3px solid #d55c4c; padding: 2px 10px; transform: rotate(-2deg); letter-spacing: 2px; }
+.stamp.big { font-size: 44px; border-width: 5px; padding: 4px 18px; }
+.page { background: var(--paper); margin: 18px; padding: 40px clamp(18px, 5vw, 70px) 70px; box-shadow: 10px 10px 0 rgba(0,0,0,.45); border: 4px solid #0b0a0d; min-width: 0; }
+.cover { text-align: center; padding: 30px 0 40px; border-bottom: 3px double var(--ink); margin-bottom: 30px; }
+.ctitle { font-family: Pixel8800, monospace; font-weight: normal; font-size: 44px; margin: 22px 0 6px; }
+.csub { color: var(--ink2); }
+h1, h2, h3, h4 { font-family: Pixel8800, monospace; font-weight: normal; line-height: 1.2; color: var(--ink); scroll-margin-top: 70px; }
+h1 { font-size: 44px; margin: 56px 0 16px; padding-bottom: 6px; border-bottom: 4px solid var(--ink); }
+h2 { font-size: 33px; margin: 40px 0 12px; color: var(--red); }
+h3 { font-size: 22px; margin: 26px 0 8px; text-decoration: underline; text-underline-offset: 4px; }
+p { margin: 10px 0 14px; max-width: 78ch; }
+a { color: var(--red); }
+code, kbd { font-family: 'Courier New', Courier, monospace; font-size: .92em; background: rgba(0,0,0,.06); padding: 0 3px; }
+kbd { border: 1px solid var(--ink2); border-bottom-width: 3px; background: #f2efdb; }
+pre.code { font-family: 'Courier New', Courier, monospace; font-size: 15px; line-height: 1.35; background: #f4f1df; border: 2px solid var(--ink); box-shadow: 4px 4px 0 rgba(0,0,0,.2); padding: 10px 14px; overflow-x: auto; margin: 12px 0 18px; white-space: pre; }
+pre.listing { background: #efe9c9; }
+.note, .tip, .warn { border: 2px solid var(--ink); padding: 10px 14px; margin: 16px 0; background: #ede8cc; max-width: 80ch; }
+.note::before, .tip::before, .warn::before { font-family: Pixel8800, monospace; font-size: 22px; display: block; margin-bottom: 4px; }
+.tip { border-color: var(--green); } .tip::before { content: '✓ '; color: var(--green); }
+.note::before { content: '■'; color: var(--ink2); }
+.warn { border-color: var(--red); } .warn::before { content: '!'; color: var(--red); }
+table { border-collapse: collapse; margin: 12px 0 20px; font-size: 15px; }
+th, td { border: 1px solid var(--rule); padding: 4px 8px; text-align: left; vertical-align: top; }
+th { background: var(--paper2); font-family: Pixel8800, monospace; font-weight: normal; font-size: 22px; }
+.tblwrap { overflow-x: auto; max-width: 100%; }
+table.ops td { font-family: 'Courier New', monospace; font-size: 11px; padding: 2px 3px; min-width: 62px; }
+table.ops th { font-size: 22px; }
+table.ascii td { font-family: 'Courier New', monospace; font-size: 13px; padding: 1px 6px; }
+table.loader td { font-family: 'Courier New', monospace; }
+table.loader td.sw { letter-spacing: 2px; }
+.ex { border-left: 6px solid var(--green); padding: 4px 14px; margin: 14px 0; background: #e9e5c4; }
+.ex::before { content: attr(data-t); font-family: Pixel8800, monospace; font-size: 22px; color: var(--green); display: block; }
+figure.tape { margin: 16px 0; }
+.tapebits { font-family: 'Courier New', monospace; font-size: 16px; line-height: 1.15; background: #ecd88a; display: inline-block; padding: 8px 12px; border: 2px solid #b9a45a; white-space: pre; }
+ol.steps li, ul li { margin: 4px 0; max-width: 76ch; }
+@media (max-width: 900px) { .book { grid-template-columns: 1fr; } .toc { position: static; max-height: none; } .page { margin: 8px; } }
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  body { background: #fff; font-size: 11pt; }
+  .bar, .toc { display: none !important; }
+  .book { display: none !important; }
+  body[data-lang="pt"] .book[data-l="pt"], body[data-lang="en"] .book[data-l="en"], body[data-lang="de"] .book[data-l="de"], body[data-lang="fr"] .book[data-l="fr"] { display: block !important; }
+  .page { margin: 0; padding: 0; box-shadow: none; border: 0; background: #fff; }
+  pre.code, table, .note, .tip, .warn, .ex { break-inside: avoid; box-shadow: none; }
+  h1 { break-before: page; } .cover + h1 { break-before: auto; }
+  h1, h2, h3 { break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+  pre.code { font-size: 9pt; white-space: pre-wrap; }
+  .cover { min-height: 240mm; display: flex; flex-direction: column; justify-content: center; border: 0; }
+}

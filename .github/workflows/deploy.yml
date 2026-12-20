@@ -1,0 +1,79 @@
+name: Build, test and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright (renders the manual PDFs)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Test (including the 8080 CPU exercisers)
+        run: npm run test:cpu
+
+      - name: Build
+        run: npm run build
+
+      - name: Manual PDFs
+        run: CHROME= python tools/make_pdfs.py
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist/
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist/
+
+      # Option A: the built site goes to the "site" branch. Hostinger's Git deployment
+      # (hPanel > Websites > Git) can pull that branch straight into public_html.
+      - name: Publish the built site to the "site" branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: site
+          publish_dir: ./dist
+          force_orphan: true
+
+      # Option B: upload over FTP(S). Runs only when the FTP_SERVER secret exists.
+      # Secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD; optional FTP_SERVER_DIR (default public_html/)
+      # and FTP_PROTOCOL (ftps by default; use ftp if your plan does not offer TLS).
+      - name: Deploy to Hostinger over FTP
+        if: env.FTP_SERVER != ''
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./dist/
+          server-dir: ${{ secrets.FTP_SERVER_DIR || 'public_html/' }}

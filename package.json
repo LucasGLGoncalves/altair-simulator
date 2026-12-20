@@ -1,0 +1,16 @@
+{
+  "name": "altair8800-simulator",
+  "version": "1.0.0",
+  "description": "MITS Altair 8800 simulator: cycle-level Intel 8080, working front panel, period peripherals and a 4-language manual.",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.js",
+    "pdf": "python3 tools/make_pdfs.py",
+    "pretest": "node tools/gen_software.js",
+    "test": "node tests/run.js",
+    "test:cpu": "node tools/gen_software.js && bash tests/fetch_cpu_tests.sh && CPU_TESTS=.cache/8080/cpu_tests node tests/run.js",
+    "serve": "python3 -m http.server 8080 --directory dist"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
