@@ -1,7 +1,10 @@
 {
-  "name": "altair8800-simulator",
-  "version": "1.0.0",
-  "description": "MITS Altair 8800 simulator: cycle-level Intel 8080, working front panel, period peripherals and a 4-language manual.",
+  "name": "altair-simulator",
+  "version": "1.1.0",
+  "description": "MITS Altair 8800 simulator in the browser: cycle-level Intel 8080, working front panel, period peripherals, games, and a manual and workbooks in four languages.",
+  "repository": { "type": "git", "url": "https://github.com/LucasGLGoncalves/altair-simulator.git" },
+  "homepage": "https://github.com/LucasGLGoncalves/altair-simulator#readme",
+  "author": "Lucas Gonçalves (https://github.com/LucasGLGoncalves/)",
   "private": true,
   "scripts": {
     "build": "node tools/build.js",
