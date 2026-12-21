@@ -47,7 +47,8 @@
       this.settings.boards = Object.assign({}, DEFAULTS.boards, saved.boards || {});
       this.settings.ports = Object.assign({}, DEFAULTS.ports, saved.ports || {});
       this.settings.bauds = Object.assign({}, DEFAULTS.bauds, saved.bauds || {});
-      if (!this.settings.lang) { const nl = (navigator.language || 'pt').slice(0, 2); this.settings.lang = ['pt', 'en', 'de', 'fr'].includes(nl) ? nl : 'en'; }
+      // English by default; another language only once the visitor picks it in the menu
+      if (!this.settings.langChosen || !['pt', 'en', 'de', 'fr'].includes(this.settings.lang)) this.settings.lang = 'en';
       this.t = (k, ...a) => A8.I18N.t(this.settings.lang, k, a);
       A8.Sound.enabled = this.settings.sound;
 
@@ -368,7 +369,7 @@
       for (const id of WORKBOOKS) wbs.append(h('button', { class: 'mbtn wb', onclick: () => this.openWorkbook(id) }, h('span', { class: 'wbi' }, WB_ICON[id]), t('wb.' + id)));
       const langs = h('div', { class: 'langs' });
       for (const [code, name] of [['pt', 'Português (BR)'], ['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français']]) {
-        langs.append(h('button', { class: 'langb' + (s.lang === code ? ' on' : ''), onclick: () => { s.lang = code; this.saveSoon(); this.rerender(); } }, name));
+        langs.append(h('button', { class: 'langb' + (s.lang === code ? ' on' : ''), onclick: () => { s.lang = code; s.langChosen = true; this.saveSoon(); this.rerender(); } }, name));
       }
 
       this.menu.innerHTML = '';
@@ -677,24 +678,36 @@
 
     // ------------------------------------------------------------ support the creator
     showSupport() {
-      const t = this.t, cfg = A8.SUPPORT || {}, box = h('div', { class: 'support' });
-      box.append(h('p', {}, t('sup.intro')));
-      const link = (url, label, cls) => h('a', { class: 'mbtn wide pay ' + cls, href: url, target: '_blank', rel: 'noopener' }, label);
-      let any = false;
-      if (cfg.paypal) { any = true; box.append(link(cfg.paypal, t('sup.paypal'), 'paypal')); }
-      if (cfg.payoneer) { any = true; box.append(link(cfg.payoneer, t('sup.payoneer'), 'payoneer')); }
-      if (cfg.pix && cfg.pix.key) {
-        any = true;
-        const code = A8.QR.pixPayload(cfg.pix);
+      const t = this.t, cfg = A8.SUPPORT || {}, pix = cfg.pix || {}, box = h('div', { class: 'support' });
+      const code = pix.code || (pix.key ? A8.QR.pixPayload(pix) : '');
+      const link = (url, label, cls) => h('a', { class: 'mbtn pay ' + cls, href: url, target: '_blank', rel: 'noopener' }, label);
+      const foot = () => h('p', { class: 'sup-foot' }, h('b', {}, t('sup.thanks')), ' ', h('a', { href: cfg.github || GITHUB, target: '_blank', rel: 'noopener' }, t('sup.github')));
+      const mainView = () => {
+        box.replaceChildren(h('p', {}, t('sup.intro')));
+        const row = h('div', { class: 'pay-row' });
+        if (cfg.kofi) row.append(link(cfg.kofi, t('sup.kofi'), 'kofi'));
+        if (cfg.paypal) row.append(link(cfg.paypal, t('sup.paypal'), 'paypal'));
+        if (cfg.payoneer) row.append(link(cfg.payoneer, t('sup.payoneer'), 'payoneer'));
+        if (code) row.append(h('button', { class: 'mbtn pay pixbtn', onclick: pixView }, t('sup.pixBtn')));
+        box.append(row.children.length ? row : h('p', { class: 'note' }, t('sup.none')), foot());
+      };
+      // the Pix screen: QR code, copy-and-paste code, payment link, key
+      const pixView = () => {
+        const tlv = str => { const o = {}; for (let i = 0; i + 4 <= str.length;) { const n = +str.substr(i + 2, 2); o[str.substr(i, 2)] = str.substr(i + 4, n); i += 4 + n; } return o; };
+        const key = pix.key || tlv(tlv(code)['26'] || '')['01'] || '';
         const qr = A8.QR.toCanvas(A8.QR.encode(code, 'M'), 4); qr.className = 'pix-qr'; qr.setAttribute('role', 'img'); qr.setAttribute('aria-label', 'QR code Pix');
-        const ta = h('textarea', { class: 'pix-code', readonly: 'readonly', rows: '3' }); ta.value = code;
+        const ta = h('textarea', { class: 'pix-code', readonly: 'readonly', rows: '4' }); ta.value = code;
         const copy = h('button', { class: 'mbtn', onclick: async () => {
           try { await navigator.clipboard.writeText(code); this.toast(t('sup.copied')); } catch (e) { ta.select(); try { document.execCommand('copy'); this.toast(t('sup.copied')); } catch (e2) { this.toast(t('sup.copyFail')); } }
         } }, t('sup.copy'));
-        box.append(h('div', { class: 'pix' }, h('h5', {}, t('sup.pix')), h('div', { class: 'pix-row' }, qr, h('div', { class: 'pix-side' }, h('p', {}, t('sup.pixHelp')), ta, copy, h('small', {}, t('sup.key') + ': ' + cfg.pix.key)))));
-      }
-      if (!any) box.append(h('p', { class: 'note' }, t('sup.none')));
-      box.append(h('p', { class: 'sup-foot' }, h('b', {}, t('sup.thanks')), ' ', h('a', { href: cfg.github || GITHUB, target: '_blank', rel: 'noopener' }, t('sup.github'))));
+        const side = h('div', { class: 'pix-side' }, h('p', {}, t('sup.pixHelp')), ta, copy);
+        if (pix.link) side.append(link(pix.link, t('sup.pixLink'), 'pixlink'));
+        if (key) side.append(h('small', {}, t('sup.key') + ': ' + key));
+        box.replaceChildren(
+          h('button', { class: 'mbtn sup-back', onclick: mainView }, '\u2190 ' + t('sup.back')),
+          h('div', { class: 'pix' }, h('h5', {}, t('sup.pix')), h('div', { class: 'pix-row' }, qr, side)), foot());
+      };
+      mainView();
       this.openModal(t('sup.title'), box);
     }
 

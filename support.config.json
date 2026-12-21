@@ -1,7 +1,10 @@
 {
-  "_help": "Donation links shown by the 'Support the creator' button. Leave a field empty to hide that option. See README.md.",
-  "paypal": "",
-  "payoneer": "",
-  "pix": { "key": "", "name": "Lucas Goncalves", "city": "" },
+  "_help": "Donation options shown by the 'Support the creator' button. Leave a field empty to hide that option. See README.md.",
+  "kofi": "https://ko-fi.com/lucasgabriellimagonalves",
+  "paypal": "https://www.paypal.com/donate/?business=RV7J8S4CUN3BA&no_recurring=0&item_name=Your+support+helps+me+keep+my+independent+projects+alive%2C+develop+new+ideas%2C+and+share+my+creations+with+the+community.&currency_code=BRL",
+  "pix": {
+    "code": "00020126810014BR.GOV.BCB.PIX0121anelucas.gb@gmail.com0234Apoie meus projetos independentes!5204000053039865802BR5925Lucas Gabriel de Lima Gon6009SAO PAULO62140510pNid76W6bK6304E38B",
+    "link": "https://nubank.com.br/cobrar/2alor/6b287044-1824-49cb-89a2-3446864c1f3a"
+  },
   "github": "https://github.com/LucasGLGoncalves/"
 }

@@ -135,7 +135,7 @@ module.exports = function ({ fontB64 }) {
   const present = BOOKS.filter(b => out[b]);
   const titles = {}; for (const b of present) titles[b] = {}; for (const b of present) for (const l of LANGS) titles[b][l] = L(books[b].title, l);
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -160,7 +160,7 @@ ${present.map(b => LANGS.map(l => `<div class="book wbook" data-l="${l}" data-b=
   var UI=${JSON.stringify(Object.fromEntries(LANGS.map(l => [l, { all: UI[l].all, none: UI[l].none }])))};
   var cur={l:'pt',b:books[0]};
   function parse(){ var h=(location.hash||'').replace('#',''); var p=h.split('-'); var l=p[0], b=p[1];
-    if(langs.indexOf(l)<0){ l=(navigator.language||'en').slice(0,2); if(langs.indexOf(l)<0) l='en'; }
+    if(langs.indexOf(l)<0) l='en';
     if(books.indexOf(b)<0) b=cur.b||books[0]; return {l:l,b:b,anchor:p.length>2?h:null}; }
   function show(l,b){ cur={l:l,b:b}; document.documentElement.lang={pt:'pt-BR',en:'en',de:'de',fr:'fr'}[l];
     document.body.setAttribute('data-lang',l); document.body.setAttribute('data-book',b);

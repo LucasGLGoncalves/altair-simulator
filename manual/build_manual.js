@@ -89,7 +89,7 @@ module.exports = function ({ fontB64 }) {
   const tocHtml = l => sections[l].toc.map(x => `<li class="l${x.n}"><a href="#${x.id}">${x.t}</a></li>`).join('');
   const css = fs.readFileSync(path.join(__dirname, 'manual.css'), 'utf8').replace('__FONT__', fontB64);
   return `<!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -113,7 +113,7 @@ ${langs.map(l => `<div class="book lang-only" data-l="${l}" lang="${{ pt: 'pt-BR
 <script>
 (function(){
   var langs=['pt','en','de','fr'];
-  function pick(){ var h=(location.hash||'').replace('#',''); var l=h.slice(0,2); if(langs.indexOf(l)<0){ l=(navigator.language||'en').slice(0,2); if(langs.indexOf(l)<0) l='en'; } return {l:l, anchor: h.length>2? h : null}; }
+  function pick(){ var h=(location.hash||'').replace('#',''); var l=h.slice(0,2); if(langs.indexOf(l)<0) l='en'; return {l:l, anchor: h.length>2? h : null}; }
   function show(l){ document.documentElement.lang={pt:'pt-BR',en:'en',de:'de',fr:'fr'}[l]; document.body.setAttribute('data-lang',l);
     var bs=document.querySelectorAll('.langsel button'); for(var i=0;i<bs.length;i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-l')===l);
     var t=document.querySelector('.book[data-l="'+l+'"] .ctitle'); if(t) document.title=t.textContent; }

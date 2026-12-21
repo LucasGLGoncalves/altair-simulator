@@ -159,7 +159,7 @@ Modern aids, kept apart from the period equipment: a readout strip under the pan
 
 ### Interface
 
-One to four panes in six layouts, a side menu for the library, media, machine and bus settings, the whole interface in Brazilian Portuguese, English, German and French, synthesized sounds, and a look inspired by pixel-art games.
+One to four panes in six layouts, a side menu for the library, media, machine and bus settings, the whole interface in English, Brazilian Portuguese, German and French (it opens in English; the other languages are in the side menu, and the choice is remembered), synthesized sounds, and a look inspired by pixel-art games.
 
 ## Manual and workbooks
 
@@ -207,18 +207,21 @@ To upload over FTP instead, set the repository secrets `FTP_SERVER`, `FTP_USERNA
 
 ## Donation links
 
-The **Support the creator** button shows the options configured in `support.config.json`:
+The **Support the creator** button opens a dialog with three options: **Ko-fi**, **PayPal** and **Pix** (Brazil). Pix opens its own screen with the QR code, the “Pix copia e cola” code with a copy button, and a payment link, so visitors from other countries see only the three choices at first. The options come from `support.config.json`:
 
 ```json
 {
-  "paypal": "https://paypal.me/your-name",
-  "payoneer": "your Payoneer payment link",
-  "pix": { "key": "your Pix key", "name": "Your Name", "city": "YOUR CITY" },
+  "kofi": "https://ko-fi.com/your-page",
+  "paypal": "https://www.paypal.com/donate/?business=…",
+  "pix": {
+    "code": "the Pix copy-and-paste code from your bank app",
+    "link": "an optional payment link from your bank"
+  },
   "github": "https://github.com/LucasGLGoncalves/"
 }
 ```
 
-Empty fields are hidden. For Pix (Brazil) the dialog builds a static BR Code (“Pix copia e cola”, with the CRC16 specified by the Banco Central do Brasil) and draws its QR code locally. Because the key is shown on a public page, prefer an e-mail or random key over a CPF. To keep the values out of the repository, set the secrets `SUPPORT_PAYPAL`, `SUPPORT_PAYONEER`, `SUPPORT_PIX_KEY`, `SUPPORT_PIX_NAME` and `SUPPORT_PIX_CITY` instead; the workflow passes them to the build.
+Empty fields are hidden. The build checks the CRC16 of the Pix code and stops if it is wrong, so a mistyped code never reaches the site. Without a bank code you can give `"key"`, `"name"` and `"city"` instead, and the dialog builds a static BR Code from them. The secrets `SUPPORT_KOFI`, `SUPPORT_PAYPAL`, `SUPPORT_PIX_CODE` and `SUPPORT_PIX_LINK`, when set, override the file in the GitHub Actions build.
 
 ## How it works
 
@@ -256,4 +259,4 @@ Created by **Lucas Gonçalves**. Released under the [MIT License](LICENSE).
 
 The 5×7 font derives from Adafruit-GFX (BSD license). *Kill the Bit* is by Dean McDaniel (1975). The other games are original code inspired by classic game ideas; TREK 8800 is not affiliated with the owners of the Star Trek trademarks. Microsoft’s Altair BASIC is proprietary and not included. Altair, MITS and the other manufacturer names identify the historical equipment only, and no logos are reproduced. See [NOTICE.md](NOTICE.md) for details.
 
-If this project helped you learn or gave you some fun, you can support it with the **Support the creator** button in the simulator.
+If this project helped you learn or gave you some fun, you can support it on [Ko-fi](https://ko-fi.com/lucasgabriellimagonalves) or with the **Support the creator** button in the simulator.

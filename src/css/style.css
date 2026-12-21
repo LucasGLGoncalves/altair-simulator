@@ -195,9 +195,16 @@ pre.listing { margin: 0; font: inherit; white-space: pre; color: var(--ink); lin
 .lib .litem.game { box-shadow: 3px 3px 0 rgba(0,0,0,.35), inset 4px 0 0 var(--yellow); }
 .lib .litem .mbtn.play { background: var(--green); color: #fff; box-shadow: inset 2px 2px 0 #8fb05f, inset -2px -2px 0 #3a5226; }
 .support p { margin: 0 0 10px; }
-.support .pay { text-align: center; text-decoration: none; padding: 6px 10px; }
-.support .pay.paypal { background: #2c5aa0; color: #fff; }
-.support .pay.payoneer { background: #d4582a; color: #fff; }
+.support .pay-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 4px 0 12px; }
+.support .pay { display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; padding: 10px 12px; min-height: 46px; color: #fff; cursor: pointer; }
+.support .pay.kofi { background: #1f8fc0; box-shadow: inset 2px 2px 0 #63bde3, inset -2px -2px 0 #145e7f; }
+.support .pay.paypal { background: #2c5aa0; box-shadow: inset 2px 2px 0 #5f87c4, inset -2px -2px 0 #1b3a6a; }
+.support .pay.payoneer { background: #d4582a; }
+.support .pay.pixbtn { background: #2a9d8f; box-shadow: inset 2px 2px 0 #5cc4b7, inset -2px -2px 0 #1b6b61; }
+.support .pay.pixlink { background: #7a2fb8; box-shadow: inset 2px 2px 0 #a465d6, inset -2px -2px 0 #4f1d79; min-height: 0; }
+.support .pay:hover { filter: brightness(1.08); }
+.support .sup-back { margin-bottom: 8px; }
+.support .pix { margin-top: 0; }
 .support .pix { margin-top: 12px; }
 .support .pix-row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
 .support .pix-qr { width: 196px; height: 196px; image-rendering: pixelated; border: 3px solid var(--edge); }
@@ -208,3 +215,4 @@ pre.listing { margin: 0; font: inherit; white-space: pre; color: var(--ink); lin
 #equip { white-space: nowrap; }
 @media (max-width: 900px) { .tb-btn.support .sup-lbl, .tb-btn.safe .safe-lbl2 { display: none; } }
 @media (max-width: 520px) { #equipSub { display: none; } .tb-btn.safe .safe-st { display: none; } #topbar { gap: 8px; } .tb-btn.safe { gap: 5px; padding: 0 6px; } }
+.support .sup-foot { margin-top: 14px; }

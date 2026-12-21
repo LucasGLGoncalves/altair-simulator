@@ -34,11 +34,18 @@ let support = {};
 try { support = JSON.parse(r('support.config.json')); } catch (e) { }
 support.pix = support.pix || {};
 const env = process.env;
+if (env.SUPPORT_KOFI) support.kofi = env.SUPPORT_KOFI;
 if (env.SUPPORT_PAYPAL) support.paypal = env.SUPPORT_PAYPAL;
-if (env.SUPPORT_PAYONEER) support.payoneer = env.SUPPORT_PAYONEER;
+if (env.SUPPORT_PIX_CODE) support.pix.code = env.SUPPORT_PIX_CODE;
+if (env.SUPPORT_PIX_LINK) support.pix.link = env.SUPPORT_PIX_LINK;
 if (env.SUPPORT_PIX_KEY) support.pix.key = env.SUPPORT_PIX_KEY;
-if (env.SUPPORT_PIX_NAME) support.pix.name = env.SUPPORT_PIX_NAME;
-if (env.SUPPORT_PIX_CITY) support.pix.city = env.SUPPORT_PIX_CITY;
+// a Pix "copia e cola" code must carry a valid CRC16, or banks refuse it
+if (support.pix.code) {
+  const c = support.pix.code.trim(); let crc = 0xFFFF;
+  for (const ch of c.slice(0, -4)) { crc ^= ch.charCodeAt(0) << 8; for (let i = 0; i < 8; i++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF; }
+  if (!/6304[0-9A-F]{4}$/i.test(c) || crc.toString(16).toUpperCase().padStart(4, '0') !== c.slice(-4).toUpperCase()) throw new Error('support.config.json: the Pix code has a wrong CRC');
+  support.pix.code = c;
+}
 for (const k of Object.keys(support)) if (k.startsWith('_')) delete support[k];
 const supportJs = `/* ---- support.config.json ---- */\nA8.SUPPORT=${JSON.stringify(support)};`;
 const js = (JS.map(f => `/* ---- ${f} ---- */\n` + r(f)).join('\n') + '\n' + supportJs).replace(/<\/script/gi, '<\\/script');
