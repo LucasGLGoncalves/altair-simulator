@@ -186,43 +186,6 @@ npm run test:cpu  # also downloads and runs the 8080 CPU exercisers
 
 The suite covers the assembler, TINY BASIC, the tape loaders, the boot PROM, the cassette, the front-panel logic and every code example in the manual. It also plays every game headlessly with scripted players, and runs every workbook answer on the simulated machine, checking memory, registers, flags, lights, terminal and printer output.
 
-## Deployment
-
-The live site, [altairsimulator.com](https://altairsimulator.com), is deployed from this repository. The output is plain static HTML, so any web host works: upload the contents of `dist/`.
-
-The GitHub Actions workflow (`.github/workflows/deploy.yml`) runs on every push to `main`: it runs the tests, builds the site, renders the PDFs and publishes the result to the **`site`** branch, which holds only the finished files.
-
-### Hostinger
-
-1. In hPanel, add a website for your domain and choose to build it yourself with code (not AI Builder or WordPress, which have no Git deployment).
-2. Open the website’s dashboard and go to **Advanced → GIT**.
-3. Click **Connect with GitHub** and allow the Hostinger app to access this repository.
-4. Select the repository and set **Branch** to `site`, **Source directory** to the repository root (`./`) and **Deploy directory** to `public_html`.
-5. Click **Deploy**. Auto-deployment is on by default, so every later push to `main` reaches the site within a few minutes: the workflow updates `site`, and Hostinger pulls it.
-6. Under **Security → SSL**, check that the free SSL certificate is **Active**. Once it is installed, Hostinger forces HTTPS by default.
-
-### FTP or FTPS (optional)
-
-To upload over FTP instead, set the repository secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD`. You can also set `FTP_SERVER_DIR` (default `public_html/`) and `FTP_PROTOCOL` (default `ftps`; use `ftp` if your plan has no TLS). This step only runs when `FTP_SERVER` is set.
-
-## Donation links
-
-The **Support the creator** button opens a dialog with three options: **Ko-fi**, **PayPal** and **Pix** (Brazil). Pix opens its own screen with the QR code, the “Pix copia e cola” code with a copy button, and a payment link, so visitors from other countries see only the three choices at first. The options come from `support.config.json`:
-
-```json
-{
-  "kofi": "https://ko-fi.com/your-page",
-  "paypal": "https://www.paypal.com/donate/?business=…",
-  "pix": {
-    "code": "the Pix copy-and-paste code from your bank app",
-    "link": "an optional payment link from your bank"
-  },
-  "github": "https://github.com/LucasGLGoncalves/"
-}
-```
-
-Empty fields are hidden. The build checks the CRC16 of the Pix code and stops if it is wrong, so a mistyped code never reaches the site. Without a bank code you can give `"key"`, `"name"` and `"city"` instead, and the dialog builds a static BR Code from them. The secrets `SUPPORT_KOFI`, `SUPPORT_PAYPAL`, `SUPPORT_PIX_CODE` and `SUPPORT_PIX_LINK`, when set, override the file in the GitHub Actions build.
-
 ## How it works
 
 - **CPU and bus.** `cpu8080.js` executes instructions and reports every machine cycle (address, data and status word) to `machine.js`, which handles memory, write protection, I/O ports, interrupts and the front-panel functions.
